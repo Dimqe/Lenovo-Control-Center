@@ -113,6 +113,16 @@ void ProcessViewModel::selectProcess(uint pid, qulonglong creationTime) {
     syncInspectorFromSelection();
 }
 
+void ProcessViewModel::selectProcessByKey(uint pid, const QString& creationTimeKey) {
+    bool ok = false;
+    const qulonglong parsed = creationTimeKey.toULongLong(&ok, 10);
+    if (!ok) {
+        clearSelection();
+        return;
+    }
+    selectProcess(pid, parsed);
+}
+
 void ProcessViewModel::clearSelection() {
     if (!hasSelection_) {
         return;

@@ -154,6 +154,7 @@ ColumnLayout {
                 // Virtualized 36px rows (preserves scroll & selection on differential 1 Hz updates)
                 ListView {
                     id: processListView
+                    objectName: "processListView"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
@@ -163,7 +164,7 @@ ColumnLayout {
                     delegate: Rectangle {
                         id: procRow
                         required property int pid
-                        required property var creationTime
+                        required property string creationTimeKey
                         required property string name
                         required property string cpuText
                         required property string memoryText
@@ -174,7 +175,7 @@ ColumnLayout {
                         readonly property bool isSelected: root.vm !== null
                             && root.vm.hasSelection
                             && root.vm.selectedPid === procRow.pid
-                            && root.vm.selectedCreationTime === procRow.creationTime
+                            && root.vm.selectedCreationTimeKey === procRow.creationTimeKey
 
                         width: processListView.width
                         height: 36
@@ -267,10 +268,12 @@ ColumnLayout {
                         MouseArea {
                             id: rowMouse
                             anchors.fill: parent
+                            z: 2
                             hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 if (root.vm) {
-                                    root.vm.selectProcess(procRow.pid, procRow.creationTime)
+                                    root.vm.selectProcessByKey(procRow.pid, procRow.creationTimeKey)
                                 }
                             }
                         }
@@ -282,6 +285,7 @@ ColumnLayout {
         // Right-side Process Inspector Drawer
         ProcessInspectorDrawer {
             id: inspectorDrawer
+            objectName: "inspectorDrawer"
             Layout.preferredWidth: 320
             Layout.fillHeight: true
             processViewModel: root.vm

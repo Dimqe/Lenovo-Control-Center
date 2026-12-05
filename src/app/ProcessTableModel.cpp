@@ -44,6 +44,7 @@ QVariant ProcessTableModel::data(const QModelIndex& index, int role) const {
         case ParentPidRole: return static_cast<uint>(p.parentPid);
         case SessionIdRole: return static_cast<uint>(p.sessionId);
         case CreationTimeRole: return static_cast<qulonglong>(p.creationTimeFileTime);
+        case CreationTimeKeyRole: return QString::number(p.creationTimeFileTime);
         case NameRole: return QString::fromUtf8(p.name);
         case ExecutablePathRole: return QString::fromUtf8(p.executablePath);
         case PublisherRole: return p.publisher.empty() ? QStringLiteral("Unknown") : QString::fromUtf8(p.publisher);
@@ -70,6 +71,7 @@ QHash<int, QByteArray> ProcessTableModel::roleNames() const {
         {ParentPidRole, "parentPid"},
         {SessionIdRole, "sessionId"},
         {CreationTimeRole, "creationTime"},
+        {CreationTimeKeyRole, "creationTimeKey"},
         {NameRole, "name"},
         {ExecutablePathRole, "executablePath"},
         {PublisherRole, "publisher"},

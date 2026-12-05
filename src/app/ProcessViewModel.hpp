@@ -33,6 +33,7 @@ class ProcessViewModel final : public QObject {
     Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY selectionChanged)
     Q_PROPERTY(uint selectedPid READ selectedPid NOTIFY selectionChanged)
     Q_PROPERTY(qulonglong selectedCreationTime READ selectedCreationTime NOTIFY selectionChanged)
+    Q_PROPERTY(QString selectedCreationTimeKey READ selectedCreationTimeKey NOTIFY selectionChanged)
     Q_PROPERTY(QString selectedName READ selectedName NOTIFY selectionChanged)
     Q_PROPERTY(QString selectedPath READ selectedPath NOTIFY selectionChanged)
     Q_PROPERTY(QString selectedPublisher READ selectedPublisher NOTIFY selectionChanged)
@@ -65,6 +66,8 @@ public:
     void refreshSync();
 
     Q_INVOKABLE void selectProcess(uint pid, qulonglong creationTime);
+    /// Lossless 64-bit FILETIME selection for QML (avoids JS Number 53-bit precision loss).
+    Q_INVOKABLE void selectProcessByKey(uint pid, const QString& creationTimeKey);
     Q_INVOKABLE void clearSelection();
 
     /// Prompts via ConfirmDialogBridge (when attached) and terminates selected process.
@@ -83,6 +86,7 @@ public:
     [[nodiscard]] bool hasSelection() const noexcept { return hasSelection_; }
     [[nodiscard]] uint selectedPid() const noexcept { return selectedPid_; }
     [[nodiscard]] qulonglong selectedCreationTime() const noexcept { return selectedCreationTime_; }
+    [[nodiscard]] QString selectedCreationTimeKey() const { return QString::number(selectedCreationTime_); }
     [[nodiscard]] QString selectedName() const { return selectedName_; }
     [[nodiscard]] QString selectedPath() const { return selectedPath_; }
     [[nodiscard]] QString selectedPublisher() const { return selectedPublisher_; }

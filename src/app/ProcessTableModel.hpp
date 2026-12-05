@@ -22,6 +22,7 @@ public:
         ParentPidRole,
         SessionIdRole,
         CreationTimeRole,
+        CreationTimeKeyRole,
         NameRole,
         ExecutablePathRole,
         PublisherRole,
