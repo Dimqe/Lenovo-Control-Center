@@ -9,7 +9,7 @@
 
 | ID | Назва | Фаза | Модель | Складність / Ризик | Залежності | Статус |
 |---|---|---|---|---|---|---|
-| `LCC-001` | CMake/vcpkg скелет, `lcc_core` та Candidate-контракти | Phase 0 | Neon High | Середня / Низький | — *(спайк `RS-08` `VERIFIED`)* | `IN_PROGRESS (Ready for Freeze Approval — 16/16 Debug, 17/17 Release & CI /WX)` |
+| `LCC-001` | CMake/vcpkg скелет, `lcc_core` та базові контракти (`Frozen`) | Phase 0 | Neon High | Середня / Низький | — *(спайк `RS-08` `VERIFIED`)* | `DONE (Frozen at b0778e1; 16/16 Debug, 17/17 Release & CI /WX)` |
 | `LCC-002` | SQLite шар, `AuditLogRepository` та `EventBus` | Phase 0 | Carbon High | Середня / Низький | `LCC-001` | `TODO` |
 | `LCC-003` | Qt 6 Quick bootstrap, DWM Titlebar та System Tray | Phase 1 | Neon High | Висока / Середній | `LCC-001`, `RS-05` | `TODO` |
 | `LCC-004` | `Theme.qml`, `LccSvgIconProvider`, шрифти та базові `Lcc*` | Phase 1 | Carbon High | Середня / Низький | `LCC-003` | `TODO` |
@@ -51,7 +51,7 @@
   - `CMakeLists.txt`, `CMakePresets.json`, `vcpkg.json`, `cmake/*.cmake`
   - `src/core/CMakeLists.txt`, `src/core/include/lcc/contracts/*.hpp`, `src/core/include/lcc/services/Logger.hpp`, `ConfigManager.hpp`, `RingBuffer.hpp`, `src/core/src/*.cpp`
   - `tests/CMakeLists.txt`, `tests/mocks/*.hpp`, `tests/unit/test_core_foundation.cpp`
-- **Контракти (статус Candidate → заморожуються після рев'ю `LCC-001`):** Усі заголовки у `src/core/include/lcc/contracts/` (`Result.hpp`, `Error.hpp`, `TelemetryTypes.hpp`, `ISensorProvider.hpp`, `ITelemetryHub.hpp`, `AuditTypes.hpp`, `IAuditRepository.hpp`, `IRollbackHandler.hpp`, `IIpcChannel.hpp`, `IPrivilegedActionClient.hpp`, `ProcessTypes.hpp`, `IProcessAdapter.hpp`, `LauncherTypes.hpp`, `ILauncherProvider.hpp`, `AutomationTypes.hpp`, `IAutomationTrigger.hpp`, `IAutomationAction.hpp`, `GamingTypes.hpp`, `IGameDetector.hpp`, `IGameOverlayHost.hpp`).
+- **Контракти (статус `Frozen` на commit `b0778e1`):** Усі заголовки у `src/core/include/lcc/contracts/` (`Result.hpp`, `Error.hpp`, `TelemetryTypes.hpp`, `ISensorProvider.hpp`, `ITelemetryHub.hpp`, `AuditTypes.hpp`, `IAuditRepository.hpp`, `IRollbackHandler.hpp`, `IIpcChannel.hpp`, `IPrivilegedActionClient.hpp`, `ProcessTypes.hpp`, `IProcessAdapter.hpp`, `LauncherTypes.hpp`, `ILauncherProvider.hpp`, `AutomationTypes.hpp`, `IAutomationTrigger.hpp`, `IAutomationAction.hpp`, `GamingTypes.hpp`, `IGameDetector.hpp`, `IGameOverlayHost.hpp`) **заморожені** та не змінюються без виявленого блокера й окремого погодження.
 - **Підзадачі:**
   1. Налаштувати `vcpkg.json` за шаблоном `RS-08`: `builtin-baseline: "9eec002df1cd109f8f104cd966a763daf9751489"` (`2026.10.16`) та `overrides` для `spdlog 1.17.0#1`, `fmt 12.2.0#1`, `nlohmann-json 3.12.0#2`, `sqlite3 3.53.4#2`, `gtest 1.18.0` (жодних `latest`; спільне лінкування `spdlog::spdlog` із зовнішнім `fmt`).
   2. Створити `CMakeLists.txt` та `CMakePresets.json` (`windows-msvc-debug`, `windows-msvc-release`, `windows-msvc-ci`) з `/std:c++20 /W4 /utf-8 /permissive-`, `NOMINMAX`, `WIN32_LEAN_AND_MEAN` *(зафіксувати `MSVC v143`, щоб у VS 2026 і CMake, і `vcpkg` не перемикалися на `v145`; безпечно обробляти пробіли в шляху проєкту та перевірити `find_package(Qt6 ...)` для потрібних компонентів)*.
@@ -59,7 +59,7 @@
   4. Реалізувати `Logger` (`spdlog`) з ротацією 5 MB × 5 у `%LOCALAPPDATA%\LegionControlCenter\logs\`.
   5. Реалізувати thread-safe `RingBuffer<T>` та `ConfigManager` з атомарним записом JSON (`temp` + `MoveFileExW`).
   6. Оголосити всі контракти та DTO з `ARCHITECTURE.md` (розділ 4) у `src/core/include/lcc/contracts/` і GMock-обгортки у `tests/mocks/`.
-- **Критерії приймання:** Debug та Release збірки з нуля успішні без попереджень у `src/`; `ConfigManager` створює `.corrupt.bak` і відновлює дефолти при битому JSON; 100% unit-тестів зелені; проведено рев'ю та зафіксовано замороження `contracts/`.
+- **Критерії приймання:** Debug (`16/16`) та Release / CI `/WX` (`17/17`) збірки з нуля успішні без попереджень у `src/`; `ConfigManager` створює `.corrupt.bak` і відновлює дефолти при битому JSON; 100% unit-тестів зелені; проведено рев'ю та зафіксовано замороження `contracts/` на commit `b0778e1` (`DONE`).
 - **Тести:** `test_core_foundation.cpp` (`Result<T>`, `Result<void>`, `RingBuffer` граничні випадки, `ConfigManager` атомарність і corrupt recovery).
 
 ### `LCC-002` — SQLite шар персистентності, `AuditLogRepository` та `EventBus`
@@ -409,7 +409,7 @@
   1. Тригери: хоткей, процес, живлення, поріг сенсора з гістерезисом/debounce.
   2. Дії: план живлення, WASAPI (`RS-09`), запуск/закриття програми (`ProtectedProcessGuard`), макрос `SendInput` (anti-recursion scope).
   3. `PowerShellJobRunner`: `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, UTF-8 стрімінг, таймаут, миттєвий `Stop`, обов'язкова перевірка SHA-256 вмісту (`ActionConfig::approvedContentSha256`) зі скиданням схвалення при імпорті профілів.
-- **Критерії приймання:** `Stop` або таймаут убиває все дерево дочірніх процесів; імпортовані скрипти без ручного preview-підтвердження блокуються.
+- **Критерії приймання:** `Stop` або таймаут убиває все дерево дочірніх процесів; імпортовані скрипти без ручного preview-підтвердження та з невідповідним або порожнім `approvedContentSha256` блокуються (покрито тестами в `test_automation_engine.cpp` / `test_powershell_runner.cpp`).
 - **Тести:** `test_automation_engine.cpp`, `test_powershell_runner.cpp`.
 
 ### `LCC-024` — Automation профілі CRUD, Rule Builder UI та Live Console
@@ -420,10 +420,10 @@
 - **Дозволені файли:** `src/app/AutomationViewModel.*`, `src/ui/qml/Pages/AutomationPage.qml`, `src/ui/qml/Pages/Automation/*.qml`, `tests/qml/tst_automation_page.qml`.
 - **Заморожені інтерфейси (Do Not Modify):** `src/core/include/lcc/contracts/*.hpp`, `src/modules/automation/*`.
 - **Підзадачі:**
-  1. `AutomationViewModel` (CRUD у `profiles/automation.json`, перемикання профілів, стрімінг логів).
+  1. `AutomationViewModel` (CRUD у `profiles/automation.json`, перемикання профілів, стрімінг логів, обов’язкове скидання схвалення `ActionConfig::clearApproval()` при імпорті профілів/правил).
   2. Rule Builder UI + перевірка конфліктів хоткеїв.
-  3. Preview-діалог скрипту при створенні/імпорті та Live Console з кнопкою `Stop`.
-- **Критерії приймання:** Імпортовані профілі помічені як `Потребує перегляду` до активації користувачем.
+  3. Preview-діалог скрипту при створенні/імпорті/редагуванні (з фіксацією `approvedContentSha256` лише після підтвердження) та Live Console з кнопкою `Stop`.
+- **Критерії приймання:** Імпортовані профілі скидають `approvedContentSha256` і помічені як `Потребує перегляду` до ручного preview-підтвердження користувачем; будь-яка зміна скрипту скидає/інвалідує схвалення (покрито тестами).
 - **Тести:** `tst_automation_page.qml`.
 
 ---

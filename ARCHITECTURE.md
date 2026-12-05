@@ -1,7 +1,7 @@
 # Legion Control Center — Технічна архітектура (`ARCHITECTURE.md`)
 
 > **Призначення:** Єдине джерело істини щодо структури процесів, шарів коду, базових контрактів, міжпроцесної взаємодії, багатопоточності, логування, телеметрії та відновлення стану.  
-> **Статус контрактів:** Інтерфейси у Розділі 4 наразі мають статус **Candidate** і **не заморожуються** до повного рев'ю та завершення `LCC-001`. Після завершення `LCC-001` каталоги `src/core/include/lcc/contracts/*.hpp` переходять у статус заморожених (див. [AGENTS.md](file:///c:/Users/petrm/OneDrive/Desktop/LEGION%20CONTROL%20CENTER/AGENTS.md)).
+> **Статус контрактів:** **Frozen** (затверджено після рев'ю `LCC-001` на commit `b0778e1`). Усі заголовки у `src/core/include/lcc/contracts/*.hpp` заморожені та не змінюються без виявленого блокера й окремого погодження (див. [AGENTS.md](file:///c:/Users/petrm/OneDrive/Desktop/LEGION%20CONTROL%20CENTER/AGENTS.md)).
 
 ---
 
@@ -97,10 +97,10 @@ LEGION CONTROL CENTER/
 
 ---
 
-## 4. Базові контракти ядра (Candidate — `src/core/include/lcc/contracts/`)
+## 4. Базові контракти ядра (Frozen — `src/core/include/lcc/contracts/`)
 
 > **Стандарт мови:** Залишається **C++20 (`/std:c++20`)**. C++23 `std::expected` **не використовується**.  
-> **Статус:** **Candidate** (підлягає остаточному замороженню після рев'ю `LCC-001`).
+> **Статус:** **Frozen** (затверджено на commit `b0778e1` після рев'ю та закриття `LCC-001`).
 
 ### 4.1. `Result<T, E>` та `Result<void, E>` (C++20)
 
