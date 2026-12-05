@@ -855,3 +855,81 @@ add_test(
     NAME tst_processes_page
     COMMAND tst_processes_page -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_processes_page.qml"
 )
+
+add_executable(test_startup_service
+    unit/test_startup_service.cpp
+)
+
+target_include_directories(test_startup_service
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_startup_service
+    PRIVATE
+        lcc::platform_win32
+        lcc::optimizer
+        lcc::helper_lib
+        lcc::ipc
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_startup_service)
+
+gtest_discover_tests(test_startup_service)
+
+add_executable(tst_startup_tab
+    qml/tst_startup_tab.cpp
+)
+
+set_target_properties(tst_startup_tab PROPERTIES
+    AUTOMOC ON
+)
+
+target_include_directories(tst_startup_tab
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(tst_startup_tab
+    PRIVATE
+        lcc::app_lib
+        lcc::optimizer
+        lcc::core
+        lcc::ui_design_system
+        lcc_ui_design_systemplugin
+        lcc::ui_components
+        lcc_ui_componentsplugin
+        lcc::ui_charts
+        lcc_ui_chartsplugin
+        lcc::ui_pages
+        lcc_ui_pagesplugin
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Qml
+        Qt6::Quick
+        Qt6::QuickControls2
+        Qt6::Svg
+        Qt6::QuickTest
+)
+
+lcc_apply_compiler_options(tst_startup_tab)
+
+add_custom_command(TARGET tst_startup_tab POST_BUILD
+    COMMAND "${LCC_WINDEPLOYQT_EXECUTABLE}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
+        --no-translations
+        --no-system-d3d-compiler
+        --no-opengl-sw
+        --qmldir "${CMAKE_SOURCE_DIR}/src/ui/qml"
+        --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/qml"
+        "$<TARGET_FILE:tst_startup_tab>"
+    COMMENT "Deploying Qt 6.12.1 runtime DLLs and QML imports for tst_startup_tab"
+)
+
+add_test(
+    NAME tst_startup_tab
+    COMMAND tst_startup_tab -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_startup_tab.qml"
+)

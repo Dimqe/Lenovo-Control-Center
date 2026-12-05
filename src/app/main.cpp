@@ -15,6 +15,9 @@
 #include "ProtectedProcessGuard.hpp"
 #include "SingleInstanceGuard.hpp"
 #include "SmbiosReader.hpp"
+#include "StartupService.hpp"
+#include "StartupViewModel.hpp"
+#include "StartupWin32Adapter.hpp"
 #include "StorageInfoProvider.hpp"
 #include "TelemetryHub.hpp"
 #include "TrustVerifierCache.hpp"
@@ -182,8 +185,28 @@ int main(int argc, char* argv[]) {
         processViewModel->startPolling();
     }
 
+    auto startupAdapter = std::make_shared<lcc::platform::win32::StartupWin32Adapter>();
+    auto startupService = std::make_shared<lcc::optimizer::StartupService>(
+        startupAdapter,
+        nullptr,
+        auditRepoAlias);
+    (void)rollbackEngine->registerHandler(
+        std::make_shared<lcc::optimizer::StartupRollbackHandler>(startupAdapter, nullptr));
+    auto startupViewModel = std::make_unique<lcc::app::StartupViewModel>(
+        startupService,
+        &confirmDialogBridge);
+    if (!smokeExit) {
+        startupViewModel->refresh();
+    }
+
     const auto teardownAppViewModels = [&]() {
         confirmDialogBridge.cancelActive();
+        if (startupViewModel) {
+            startupViewModel->shutdown();
+            startupViewModel.reset();
+        }
+        startupService.reset();
+        startupAdapter.reset();
         if (processViewModel) {
             processViewModel->shutdown();
             processViewModel.reset();
@@ -227,6 +250,7 @@ int main(int argc, char* argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("dashboardViewModel"), dashboardViewModel.get());
     engine.rootContext()->setContextProperty(QStringLiteral("hardwareViewModel"), hardwareViewModel.get());
     engine.rootContext()->setContextProperty(QStringLiteral("processViewModel"), processViewModel.get());
+    engine.rootContext()->setContextProperty(QStringLiteral("startupViewModel"), startupViewModel.get());
 
     QQuickWindow* mainWindow = nullptr;
     QObject::connect(

@@ -30,6 +30,8 @@ Window {
         ? hardwareViewModel : null
     readonly property var activeProcessViewModel: (typeof processViewModel !== "undefined" && processViewModel !== null)
         ? processViewModel : null
+    readonly property var activeStartupViewModel: (typeof startupViewModel !== "undefined" && startupViewModel !== null)
+        ? startupViewModel : null
     readonly property var activeConfirmDialogBridge: (typeof confirmDialogBridge !== "undefined" && confirmDialogBridge !== null)
         ? confirmDialogBridge : null
 
@@ -38,6 +40,7 @@ Window {
     readonly property alias dashboardPageView: dashboardPageItem
     readonly property alias hardwarePageView: hardwarePageItem
     readonly property alias processesPageView: processesPageItem
+    readonly property alias startupTabView: startupTabItem
 
     readonly property int titlebarHeight: titleBar.titlebarHeight
     readonly property bool reducedMotion: Theme.reducedMotion
@@ -278,9 +281,79 @@ Window {
                 }
             }
 
+            // Optimizer route hosts StartupTab (full 5-tab OptimizerPage arrives in LCC-020).
+            Item {
+                id: optimizerWorkspace
+                visible: root.currentRouteId === "optimizer"
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.topMargin: Theme.space6
+                anchors.bottomMargin: Theme.space5
+                width: Math.min(1440, Math.max(0, workspaceContainer.width - root.workspaceHorizontalPad * 2))
+
+                Item {
+                    id: optimizerRouteHeader
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    implicitHeight: Math.max(optimizerRouteHeaderText.implicitHeight, optimizerRouteBadge.implicitHeight)
+
+                    Column {
+                        id: optimizerRouteHeaderText
+                        anchors.left: parent.left
+                        anchors.right: optimizerRouteBadge.left
+                        anchors.rightMargin: Theme.space3
+                        spacing: Theme.space1
+
+                        Text {
+                            width: parent.width
+                            text: root.currentRouteTitle
+                            color: Theme.textPrimary
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.typePageTitle
+                            font.weight: Theme.typePageTitleWeight
+                            lineHeightMode: Text.FixedHeight
+                            lineHeight: Theme.typePageTitleLineHeight
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: root.currentRouteSubtitle
+                            color: Theme.textSecondary
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.typeBody
+                            font.weight: Theme.typeBodyWeight
+                            lineHeightMode: Text.FixedHeight
+                            lineHeight: Theme.typeBodyLineHeight
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+
+                    LccBadge {
+                        id: optimizerRouteBadge
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        text: "Startup Manager"
+                        variant: "info"
+                    }
+                }
+
+                StartupTab {
+                    id: startupTabItem
+                    anchors.top: optimizerRouteHeader.bottom
+                    anchors.topMargin: Theme.space4
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    startupViewModel: root.activeStartupViewModel
+                }
+            }
+
             Flickable {
                 id: workspaceScroll
-                visible: root.currentRouteId !== "audit" && root.currentRouteId !== "processes"
+                visible: root.currentRouteId !== "audit" && root.currentRouteId !== "processes" && root.currentRouteId !== "optimizer"
                 anchors.fill: parent
                 clip: true
                 contentWidth: width

@@ -19,6 +19,8 @@ add_library(lcc_app_lib STATIC
     ProcessTableModel.cpp
     ProcessViewModel.hpp
     ProcessViewModel.cpp
+    StartupViewModel.hpp
+    StartupViewModel.cpp
     TrayController.hpp
     TrayController.cpp
     LccSvgIconProvider.hpp
@@ -44,6 +46,7 @@ target_link_libraries(lcc_app_lib
         lcc::dashboard
         lcc::hardware
         lcc::processes
+        lcc::optimizer
         lcc::platform_win32
         Qt6::Core
         Qt6::Gui

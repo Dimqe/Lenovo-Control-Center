@@ -25,7 +25,7 @@
 | `LCC-014` | Опційний Windows Service `LegionSensorBridge` (MPL-2.0) | Phase 4 | Neon High | Висока / Високий | `LCC-007`, `LCC-012`, `RS-01` *(UNVERIFIED)* | `PARTIAL (BLOCKED BY RS-01 — 191/191 Debug, 192/192 Release, 192/192 CI /WX; 0 warnings; qmllint 0 warnings; 6/6 test_sensor_bridge_provider; Opt-In заблоковано до RS-01; .NET 8 SDK не встановлено локально)` |
 | `LCC-015` | `ProcessSnapshotService`, `WinVerifyTrust` кеш та `ProtectedGuard` | Phase 5 | Neon High | Висока / Середній | `LCC-007`, `LCC-009` | `DONE (196/196 Debug, 197/197 Release, 197/197 CI /WX; 0 warnings; 5/5 test_process_guard: ProtectedProcessGuard, ProcessSnapshotService, ProcessControlHandler (PID+CreationTime), TrustVerifierCache, live ProcessWin32Adapter)` |
 | `LCC-016` | Віртуалізована `ProcessTableModel`, інспектор та UI сторінка | Phase 5 | Carbon High | Середня / Низький | `LCC-005`, `LCC-015` | `DONE (200/200 Debug, 201/201 Release, 201/201 CI /WX; 0 warnings; qmllint 0 warnings on ProcessesPage.qml & ProcessInspectorDrawer.qml; FORBIDDEN_DLLS=NONE; Release --smoke-exit code 0; 3/3 test_process_model + 2/2 tst_processes_page)` |
-| `LCC-017` | Startup Manager (`HKCU`/`HKLM`, `StartupApproved`, Tasks) + UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008` | `TODO` |
+| `LCC-017` | Startup Manager (`HKCU`/`HKLM`, `StartupApproved`, Tasks) + UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008` | `DONE (207/207 Debug, 208/208 Release, 208/208 CI /WX; 0 warnings; qmllint 0 warnings on StartupTab.qml; FORBIDDEN_DLLS=NONE; Release --smoke-exit code 0; 6/6 test_startup_service incl. live Win11 enumerate + isolated HKCU REG_BINARY round-trip + 2/2 tst_startup_tab; live elevated HKLM/CommonStartup UAC mutation UNVERIFIED — manual QA)` |
 | `LCC-018` | Safe Temp Cleaner (allowlist, Dry-Run, Кошик, Helper) + UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008` | `TODO` |
 | `LCC-019` | Багатопотоковий NTFS-безпечний Storage Analyzer + UI | Phase 6 | Neon High | Висока / Середній | `LCC-005` | `TODO` |
 | `LCC-020` | Curated Settings Engine, Bloatware Detector & Optimizer Hub UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008`, `LCC-017`, `LCC-018`, `LCC-019` | `TODO` |
@@ -343,7 +343,11 @@
   2. Оборотне вимикання через `StartupApproved\Run`; повторна валідація ключів у `StartupHandler` (`legion-helper.exe`).
   3. `StartupRollbackHandler` із `verifyCanRollback()`.
 - **Критерії приймання:** Повна зворотність і виявлення ручної зміни користувачем перед rollback.
-- **Тести:** `test_startup_service.cpp`.
+- **Тести:** `tests/unit/test_startup_service.cpp` (6 тестів: 12-байтний `StartupApproved` парсер і відхилення malformed записів, мультифакторний фільтр системних Scheduled Tasks + read-only вкладених папок, побайтове відновлення 12-байтних і видалення спочатку відсутніх `StartupApproved` + `RollbackConflict` при зовнішній зміні/підміні/зникненні, обробка `ElevationRequired`/`ElevationCancelled`/`AccessDenied`, незалежна Helper-side валідація `StartupHandler`, live Win11 `StartupWin32Adapter` enumerate + ізольований Win32 HKCU `REG_BINARY` round-trip) та `tests/qml/tst_startup_tab.qml` (2 QuickTest сценарії на D3D11 RHI).
+- **Результат реалізації (`DONE`):**
+  - **Файли реалізації:** `src/modules/optimizer/{CMakeLists.txt,StartupService.*}`, `src/platform/win32/StartupWin32Adapter.*`, `src/helper/handlers/StartupHandler.*`, `src/app/StartupViewModel.*`, `src/ui/qml/Pages/Optimizer/StartupTab.qml`.
+  - **Збірка та CTest:** `windows-msvc-debug` — `207/207`, `windows-msvc-release` — `208/208`, `windows-msvc-ci` (`/WX`) — `208/208`; `0` попереджень; `qmllint` `0` попереджень; Release `--smoke-exit` код `0`; `FORBIDDEN_DLLS=NONE`.
+  - **Обмеження / `UNVERIFIED`:** реальна інтерактивна UAC-мутація `HKLM`/`CommonStartup`/`ScheduledTask` потребує elevated-сесії (ручний QA); вкладені папки Scheduled Tasks та `RunOnce` залишаються read-only без зміни frozen/IPC контрактів.
 
 ### `LCC-018` — Safe Temp Cleaner (Allowlist, Dry-Run, Кошик, Helper) + UI
 - **Фаза:** Phase 6 | **Модель:** `Carbon High`

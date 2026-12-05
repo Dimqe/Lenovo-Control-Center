@@ -24,6 +24,8 @@ add_library(lcc_platform_win32 STATIC
     TrustVerifierCache.cpp
     ProcessWin32Adapter.hpp
     ProcessWin32Adapter.cpp
+    StartupWin32Adapter.hpp
+    StartupWin32Adapter.cpp
 )
 
 add_library(lcc::platform_win32 ALIAS lcc_platform_win32)
@@ -42,6 +44,7 @@ target_link_libraries(lcc_platform_win32
         lcc::core
         lcc::hardware
         lcc::processes
+        lcc::optimizer
         Qt6::Core
         Qt6::Gui
         Qt6::Quick
@@ -51,8 +54,11 @@ target_link_libraries(lcc_platform_win32
         crypt32
         dwmapi
         dxgi
+        ole32
+        oleaut32
         pdh
         powrprof
+        taskschd
         user32
         shell32
         wintrust

@@ -7,6 +7,8 @@ add_library(lcc_helper_lib STATIC
     handlers/SensorBridgeServiceHandler.cpp
     handlers/ProcessControlHandler.hpp
     handlers/ProcessControlHandler.cpp
+    handlers/StartupHandler.hpp
+    handlers/StartupHandler.cpp
 )
 
 add_library(lcc::helper_lib ALIAS lcc_helper_lib)
@@ -21,6 +23,7 @@ target_link_libraries(lcc_helper_lib
         lcc::ipc
         lcc::core
         lcc::processes
+        lcc::optimizer
     PRIVATE
         nlohmann_json::nlohmann_json
         advapi32
