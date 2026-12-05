@@ -49,6 +49,7 @@ add_subdirectory(src/ipc)
 add_subdirectory(src/platform/win32)
 add_subdirectory(src/ui)
 add_subdirectory(src/app)
+add_subdirectory(src/helper)
 
 if(LCC_BUILD_TESTS AND BUILD_TESTING)
     add_subdirectory(tests)

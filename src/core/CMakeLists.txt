@@ -24,16 +24,20 @@ add_library(lcc_core STATIC
     include/lcc/contracts/ProcessTypes.hpp
     include/lcc/contracts/Result.hpp
     include/lcc/contracts/TelemetryTypes.hpp
+    include/lcc/services/ActionCoordinator.hpp
     include/lcc/services/ConfigManager.hpp
     include/lcc/services/Database.hpp
     include/lcc/services/EventBus.hpp
     include/lcc/services/Logger.hpp
     include/lcc/services/RingBuffer.hpp
+    include/lcc/services/RollbackEngine.hpp
     include/lcc/services/SqliteAuditRepository.hpp
+    src/ActionCoordinator.cpp
     src/ConfigManager.cpp
     src/Database.cpp
     src/EventBus.cpp
     src/Logger.cpp
+    src/RollbackEngine.cpp
     src/SqliteAuditRepository.cpp
 )
 

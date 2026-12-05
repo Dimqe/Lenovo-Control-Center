@@ -114,6 +114,82 @@ lcc_apply_compiler_options(test_ipc_security)
 
 gtest_discover_tests(test_ipc_security)
 
+add_executable(test_rollback_engine
+    integration/test_rollback_engine.cpp
+)
+
+target_include_directories(test_rollback_engine
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_rollback_engine
+    PRIVATE
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_rollback_engine)
+
+gtest_discover_tests(test_rollback_engine)
+
+add_executable(test_helper_server
+    integration/test_helper_server.cpp
+)
+
+add_dependencies(test_helper_server
+    legion-helper
+    legion-ui
+)
+
+target_include_directories(test_helper_server
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_compile_definitions(test_helper_server
+    PRIVATE
+        LCC_HELPER_EXE_PATH="$<TARGET_FILE:legion-helper>"
+        LCC_UI_EXE_PATH="$<TARGET_FILE:legion-ui>"
+)
+
+target_link_libraries(test_helper_server
+    PRIVATE
+        lcc::helper_lib
+        lcc::ipc
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_helper_server)
+
+gtest_discover_tests(test_helper_server)
+
+add_executable(test_privileged_action_client
+    integration/test_privileged_action_client.cpp
+)
+
+target_include_directories(test_privileged_action_client
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_privileged_action_client
+    PRIVATE
+        lcc::privileged_client
+        lcc::helper_lib
+        lcc::ipc
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_privileged_action_client)
+
+gtest_discover_tests(test_privileged_action_client)
+
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Svg Test QuickTest)
 
 add_executable(test_single_instance
