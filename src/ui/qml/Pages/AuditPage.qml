@@ -46,6 +46,9 @@ Item {
     readonly property alias moduleSelect: moduleFilterSelect
     readonly property alias statusSelect: statusFilterSelect
     readonly property alias searchInput: filterSearchInput
+    readonly property alias reloadButton: refreshButton
+    readonly property alias toolbarContainer: toolbarCard
+    readonly property alias contentSplitArea: splitArea
     readonly property alias rollbackButton: drawerRollbackButton
     readonly property bool rollbackButtonEnabled: drawerRollbackButton.enabled
     readonly property int tableRowCount: auditTable.rows
@@ -140,6 +143,7 @@ Item {
     // Top filter & action bar
     Rectangle {
         id: toolbarCard
+        z: 2
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
@@ -355,6 +359,7 @@ Item {
     // Main split workspace: Virtualized LccDataTable + Collapsible JSON Diff Drawer
     Item {
         id: splitArea
+        z: 1
         anchors.top: feedbackBanner.visible ? feedbackBanner.bottom : toolbarCard.bottom
         anchors.topMargin: Theme.space3
         anchors.left: parent.left

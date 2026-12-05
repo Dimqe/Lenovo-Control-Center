@@ -1,9 +1,12 @@
 #include "AppController.hpp"
+#include "AuditViewModel.hpp"
+#include "ConfirmDialogBridge.hpp"
 #include "LccSvgIconProvider.hpp"
 #include "NavigationController.hpp"
 #include "SingleInstanceGuard.hpp"
 
 #include "lcc/services/Logger.hpp"
+#include "lcc/services/RollbackEngine.hpp"
 
 #include <QCommandLineOption>
 #include <QCommandLineParser>
@@ -98,12 +101,36 @@ int main(int argc, char* argv[]) {
     }
 
     lcc::app::NavigationController navigationController;
+    lcc::app::ConfirmDialogBridge confirmDialogBridge;
+
+    // Non-owning shared_ptr aliases to AppController-owned services; auditViewModel is
+    // explicitly reset prior to controller.shutdown() below.
+    const std::shared_ptr<lcc::IAuditRepository> auditRepoAlias(
+        controller.auditRepository(),
+        [](lcc::IAuditRepository*) {});
+    const std::shared_ptr<lcc::EventBus> eventBusAlias(
+        controller.eventBus(),
+        [](lcc::EventBus*) {});
+    auto rollbackEngine = std::make_shared<lcc::RollbackEngine>(auditRepoAlias, eventBusAlias);
+    auto auditViewModel = std::make_unique<lcc::app::AuditViewModel>(
+        auditRepoAlias,
+        rollbackEngine,
+        eventBusAlias,
+        &confirmDialogBridge);
+
+    const auto teardownAppViewModels = [&]() {
+        confirmDialogBridge.cancelActive();
+        auditViewModel.reset();
+        rollbackEngine.reset();
+    };
 
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("lcc-icons"), new lcc::app::LccSvgIconProvider());
     engine.rootContext()->setContextProperty(QStringLiteral("appController"), &controller);
     engine.rootContext()->setContextProperty(QStringLiteral("dwmTitlebar"), controller.dwmTitlebar());
     engine.rootContext()->setContextProperty(QStringLiteral("navigationController"), &navigationController);
+    engine.rootContext()->setContextProperty(QStringLiteral("confirmDialogBridge"), &confirmDialogBridge);
+    engine.rootContext()->setContextProperty(QStringLiteral("auditViewModel"), auditViewModel.get());
 
     QQuickWindow* mainWindow = nullptr;
     QObject::connect(
@@ -118,6 +145,7 @@ int main(int argc, char* argv[]) {
         if (auto log = lcc::Logger::get()) {
             log->critical("Failed to load QML module LegionControlCenter.Shell/MainWindow");
         }
+        teardownAppViewModels();
         controller.shutdown();
         lcc::Logger::shutdown();
         return 1;
@@ -128,6 +156,7 @@ int main(int argc, char* argv[]) {
         if (auto log = lcc::Logger::get()) {
             log->critical("Root QML object is not a QQuickWindow");
         }
+        teardownAppViewModels();
         controller.shutdown();
         lcc::Logger::shutdown();
         return 1;
@@ -163,6 +192,7 @@ int main(int argc, char* argv[]) {
     });
 
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &controller, [&]() {
+        teardownAppViewModels();
         controller.shutdown();
     });
 
@@ -172,6 +202,7 @@ int main(int argc, char* argv[]) {
     }
 
     const int exitCode = app.exec();
+    teardownAppViewModels();
     controller.shutdown();
     lcc::Logger::shutdown();
     return exitCode;

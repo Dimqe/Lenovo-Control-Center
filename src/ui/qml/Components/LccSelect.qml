@@ -224,6 +224,7 @@ FocusScope {
                 enabled: root.enabled
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: {
+                    trigger.forceActiveFocus(Qt.MouseFocusReason)
                     if (popup.opened) {
                         popup.close()
                     } else {
@@ -235,6 +236,7 @@ FocusScope {
             T.Popup {
                 id: popup
                 parent: trigger
+                z: 100
                 x: 0
                 y: trigger.height + Theme.space1
                 width: Math.max(trigger.width, 160)

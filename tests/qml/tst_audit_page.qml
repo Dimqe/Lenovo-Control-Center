@@ -271,5 +271,89 @@ Item {
             compare(auditViewModel.selectedEntry.rolledBack, false)
             compare(win.auditPageView.rollbackButtonEnabled, true)
         }
+
+        function test_toolbar_mouse_click_tab_navigation_and_popup_z_order() {
+            var page = createTemporaryObject(auditPageComp, testRoot, { auditViewModel: auditViewModel })
+            verify(page !== null)
+            tryCompare(page, "tableRowCount", 5, 1000)
+
+            // Toolbar controls must be enabled, tab-focusable, and stacked above splitArea / LccDataTable
+            compare(page.moduleSelect.enabled, true)
+            compare(page.statusSelect.enabled, true)
+            compare(page.searchInput.enabled, true)
+            compare(page.reloadButton.enabled, true)
+            compare(page.moduleSelect.activeFocusOnTab, true)
+            compare(page.statusSelect.activeFocusOnTab, true)
+            compare(page.searchInput.activeFocusOnTab, true)
+            compare(page.reloadButton.activeFocusOnTab, true)
+            verify(page.toolbarContainer.z > page.contentSplitArea.z)
+
+            // 1. Mouse click on All Modules opens dropdown and allows selecting a filter
+            mouseClick(page.moduleSelect)
+            tryCompare(page.moduleSelect, "popupOpen", true, 1000)
+            keyClick(Qt.Key_Down)
+            keyClick(Qt.Key_Return)
+            tryCompare(page.moduleSelect, "popupOpen", false, 1000)
+            verify(auditViewModel.moduleFilter !== "all")
+
+            // Reset filters before testing status select
+            auditViewModel.clearFilters()
+            tryCompare(page, "tableRowCount", 5, 1000)
+
+            // 2. Mouse click on All Statuses opens dropdown and Escape closes it
+            mouseClick(page.statusSelect)
+            tryCompare(page.statusSelect, "popupOpen", true, 1000)
+            keyClick(Qt.Key_Escape)
+            tryCompare(page.statusSelect, "popupOpen", false, 1000)
+
+            // 3. Mouse click on Search input focuses field and typing filters entries
+            mouseClick(page.searchInput)
+            tryCompare(page.searchInput, "inputActiveFocus", true, 1000)
+            keyClick(Qt.Key_G)
+            keyClick(Qt.Key_A)
+            keyClick(Qt.Key_M)
+            keyClick(Qt.Key_E)
+            keyClick(Qt.Key_B)
+            keyClick(Qt.Key_A)
+            keyClick(Qt.Key_R)
+            tryCompare(auditViewModel, "searchQuery", "gamebar", 1000)
+            tryCompare(page, "tableRowCount", 1, 1000)
+
+            // Clear search so Reset button hides and Tab sequence is Module -> Status -> Search -> Refresh
+            auditViewModel.clearFilters()
+            tryCompare(page, "tableRowCount", 5, 1000)
+
+            // 4. Mouse click on Refresh button fires clicked() and reloads cleanly
+            var refreshSpy = createTemporaryObject(spyComp, testRoot, {
+                target: page.reloadButton,
+                signalName: "clicked"
+            })
+            mouseClick(page.reloadButton)
+            compare(refreshSpy.count, 1)
+            tryCompare(auditViewModel, "loading", false, 2000)
+
+            // 5. Logical Tab navigation across all 4 toolbar controls + Space activation
+            page.moduleSelect.forceActiveFocus(Qt.TabFocusReason)
+            tryCompare(page.moduleSelect, "activeFocus", true, 1000)
+
+            keyClick(Qt.Key_Space)
+            tryCompare(page.moduleSelect, "popupOpen", true, 1000)
+            keyClick(Qt.Key_Escape)
+            tryCompare(page.moduleSelect, "popupOpen", false, 1000)
+
+            keyClick(Qt.Key_Tab)
+            tryCompare(page.statusSelect, "activeFocus", true, 1000)
+
+            keyClick(Qt.Key_Tab)
+            tryCompare(page.searchInput, "activeFocus", true, 1000)
+            compare(page.searchInput.inputActiveFocus, true)
+
+            keyClick(Qt.Key_Tab)
+            tryCompare(page.reloadButton, "activeFocus", true, 1000)
+
+            keyClick(Qt.Key_Space)
+            compare(refreshSpy.count, 2)
+            tryCompare(auditViewModel, "loading", false, 2000)
+        }
     }
 }
