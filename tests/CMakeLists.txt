@@ -111,11 +111,16 @@ target_link_libraries(test_single_instance
         lcc::platform_win32
         lcc::ui_shell
         lcc_ui_shellplugin
+        lcc::ui_design_system
+        lcc_ui_design_systemplugin
+        lcc::ui_components
+        lcc_ui_componentsplugin
         Qt6::Core
         Qt6::Gui
         Qt6::Qml
         Qt6::Quick
         Qt6::QuickControls2
+        Qt6::Svg
         Qt6::Test
         GTest::gtest
         GTest::gmock
@@ -175,6 +180,41 @@ add_custom_command(TARGET test_svg_icon_provider POST_BUILD
 
 gtest_discover_tests(test_svg_icon_provider)
 
+add_executable(test_navigation_controller
+    unit/test_navigation_controller.cpp
+)
+
+target_include_directories(test_navigation_controller
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_navigation_controller
+    PRIVATE
+        lcc::app_lib
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Quick
+        Qt6::Svg
+        Qt6::Test
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_navigation_controller)
+
+add_custom_command(TARGET test_navigation_controller POST_BUILD
+    COMMAND "${LCC_WINDEPLOYQT_EXECUTABLE}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
+        --no-translations
+        --no-system-d3d-compiler
+        --no-opengl-sw
+        "$<TARGET_FILE:test_navigation_controller>"
+    COMMENT "Deploying Qt 6.12.1 runtime DLLs for test_navigation_controller"
+)
+
+gtest_discover_tests(test_navigation_controller)
+
 add_executable(tst_base_components
     qml/tst_base_components.cpp
 )
@@ -221,4 +261,54 @@ add_custom_command(TARGET tst_base_components POST_BUILD
 add_test(
     NAME tst_base_components
     COMMAND tst_base_components -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_base_components.qml"
+)
+
+add_executable(tst_confirm_and_table
+    qml/tst_confirm_and_table.cpp
+)
+
+set_target_properties(tst_confirm_and_table PROPERTIES
+    AUTOMOC ON
+)
+
+target_include_directories(tst_confirm_and_table
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(tst_confirm_and_table
+    PRIVATE
+        lcc::app_lib
+        lcc::ui_design_system
+        lcc_ui_design_systemplugin
+        lcc::ui_components
+        lcc_ui_componentsplugin
+        lcc::ui_shell
+        lcc_ui_shellplugin
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Qml
+        Qt6::Quick
+        Qt6::QuickControls2
+        Qt6::Svg
+        Qt6::QuickTest
+)
+
+lcc_apply_compiler_options(tst_confirm_and_table)
+
+add_custom_command(TARGET tst_confirm_and_table POST_BUILD
+    COMMAND "${LCC_WINDEPLOYQT_EXECUTABLE}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
+        --no-translations
+        --no-system-d3d-compiler
+        --no-opengl-sw
+        --qmldir "${CMAKE_SOURCE_DIR}/src/ui/qml"
+        --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/qml"
+        "$<TARGET_FILE:tst_confirm_and_table>"
+    COMMENT "Deploying Qt 6.12.1 runtime DLLs and QML imports for tst_confirm_and_table"
+)
+
+add_test(
+    NAME tst_confirm_and_table
+    COMMAND tst_confirm_and_table -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_confirm_and_table.qml"
 )

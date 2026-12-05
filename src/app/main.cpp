@@ -1,5 +1,6 @@
 #include "AppController.hpp"
 #include "LccSvgIconProvider.hpp"
+#include "NavigationController.hpp"
 #include "SingleInstanceGuard.hpp"
 
 #include "lcc/services/Logger.hpp"
@@ -96,10 +97,13 @@ int main(int argc, char* argv[]) {
         }
     }
 
+    lcc::app::NavigationController navigationController;
+
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("lcc-icons"), new lcc::app::LccSvgIconProvider());
     engine.rootContext()->setContextProperty(QStringLiteral("appController"), &controller);
     engine.rootContext()->setContextProperty(QStringLiteral("dwmTitlebar"), controller.dwmTitlebar());
+    engine.rootContext()->setContextProperty(QStringLiteral("navigationController"), &navigationController);
 
     QQuickWindow* mainWindow = nullptr;
     QObject::connect(

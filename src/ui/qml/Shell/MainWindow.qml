@@ -1,4 +1,6 @@
 import QtQuick
+import LegionControlCenter.DesignSystem
+import LegionControlCenter.Components
 
 Window {
     id: root
@@ -9,215 +11,196 @@ Window {
     minimumHeight: 620
     visible: false
     title: "Legion Control Center"
-    color: "#09090B"
+    color: Theme.bgCanvas
 
-    readonly property int titlebarHeight: dwmTitlebar ? dwmTitlebar.titlebarHeight : 38
-    readonly property bool reducedMotion: appController ? appController.reducedMotion : false
-    readonly property int hoverDurationMs: reducedMotion ? 0 : 100
-    readonly property real hairline: Math.max(1, Math.round(Screen.devicePixelRatio)) / Screen.devicePixelRatio
+    // Null-safe context bindings (supports isolated LCC-003/QuickTest harnesses where
+    // optional context properties may be omitted).
+    readonly property var activeAppController: (typeof appController !== "undefined" && appController !== null)
+        ? appController : null
+    readonly property var activeDwmTitlebar: (typeof dwmTitlebar !== "undefined" && dwmTitlebar !== null)
+        ? dwmTitlebar : null
+    readonly property var activeNavigation: (typeof navigationController !== "undefined" && navigationController !== null)
+        ? navigationController : null
+
+    readonly property int titlebarHeight: titleBar.titlebarHeight
+    readonly property bool reducedMotion: Theme.reducedMotion
+    readonly property real workspaceHorizontalPad: width < 1100 ? Theme.space4 : Theme.space6
+
+    readonly property string currentRouteId: activeNavigation ? activeNavigation.currentRouteId : "dashboard"
+    readonly property string currentRouteTitle: activeNavigation ? activeNavigation.currentTitle : "Dashboard"
+    readonly property string currentRouteSubtitle: activeNavigation
+        ? activeNavigation.currentSubtitle
+        : "Application shell ready"
+    readonly property string currentRouteIcon: activeNavigation ? activeNavigation.currentIconName : "layout-dashboard"
+
+    property int commandPaletteTriggerCount: 0
+
+    // Synchronize Theme.reducedMotion with AppController.reducedMotion (DESIGN_SYSTEM.md §7).
+    Binding {
+        target: Theme
+        property: "reducedMotion"
+        value: root.activeAppController ? root.activeAppController.reducedMotion : false
+        when: root.activeAppController !== null
+    }
+
+    function triggerCommandPalette() {
+        commandPaletteTriggerCount += 1
+        shellToast.title = "Command Palette"
+        shellToast.detail = "App Launcher (Ctrl+K) arrives in Phase 7."
+        shellToast.variant = "info"
+        shellToast.open = true
+    }
 
     function syncTitlebarHitRegions() {
-        if (!dwmTitlebar) {
-            return
-        }
-        var maxPos = maxButton.mapToItem(root.contentItem, 0, 0)
-        dwmTitlebar.setMaximizeButtonRect(maxPos.x, maxPos.y, maxButton.width, maxButton.height)
-
-        var minPos = minButton.mapToItem(root.contentItem, 0, 0)
-        dwmTitlebar.setInteractiveRect("minButton", minPos.x, minPos.y, minButton.width, minButton.height)
-
-        var closePos = closeButton.mapToItem(root.contentItem, 0, 0)
-        dwmTitlebar.setInteractiveRect("closeButton", closePos.x, closePos.y, closeButton.width, closeButton.height)
+        titleBar.syncHitRegions()
     }
 
     onWidthChanged: syncTitlebarHitRegions()
     onHeightChanged: syncTitlebarHitRegions()
+    onVisibilityChanged: syncTitlebarHitRegions()
     Component.onCompleted: syncTitlebarHitRegions()
 
     onClosing: function(closeEvent) {
-        if (appController && appController.shouldHideOnClose()) {
+        if (root.activeAppController && root.activeAppController.shouldHideOnClose()) {
             closeEvent.accepted = false
             root.hide()
         }
     }
 
-    // Minimalist Win11 DWM Titlebar Shell (38px height, DESIGN_SYSTEM.md Zinc/Obsidian surfaces;
-    // full Theme.qml, LccIcon, Sidebar, StatusBar, and CustomTitleBar arrive in LCC-004/LCC-005).
-    Rectangle {
-        id: titlebar
+    // Local in-window Command Palette shortcut (DESIGN_SYSTEM.md §7)
+    Shortcut {
+        sequence: "Ctrl+K"
+        context: Qt.WindowShortcut
+        onActivated: root.triggerCommandPalette()
+    }
+
+    // Top: 38px DWM-integrated CustomTitleBar
+    CustomTitleBar {
+        id: titleBar
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: root.titlebarHeight
-        color: "#0C0C0E"
-
-        Text {
-            anchors.left: parent.left
-            anchors.leftMargin: 16
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.title
-            color: "#FAFAFA"
-            font.pixelSize: 13
-            font.weight: Font.Medium
-        }
-
-        Row {
-            id: windowControls
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.right: parent.right
-            spacing: 0
-
-            // Minimize button
-            Rectangle {
-                id: minButton
-                width: 46
-                height: parent.height
-                color: minMouse.containsMouse ? "#16161A" : "transparent"
-
-                Behavior on color {
-                    ColorAnimation { duration: root.hoverDurationMs }
-                }
-
-                Rectangle {
-                    width: 10
-                    height: root.hairline
-                    anchors.centerIn: parent
-                    color: minMouse.containsMouse ? "#FAFAFA" : "#A1A1AA"
-                }
-
-                MouseArea {
-                    id: minMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: {
-                        if (dwmTitlebar) {
-                            dwmTitlebar.minimizeWindow()
-                        } else {
-                            root.showMinimized()
-                        }
-                    }
-                }
-            }
-
-            // Maximize / Restore button (hit-tested as Win32 HTMAXBUTTON for Windows 11 Snap Layouts)
-            Rectangle {
-                id: maxButton
-                width: 46
-                height: parent.height
-                readonly property bool hovered: dwmTitlebar ? dwmTitlebar.maximizeButtonHovered : false
-                readonly property bool pressed: dwmTitlebar ? dwmTitlebar.maximizeButtonPressed : false
-                readonly property bool isMax: dwmTitlebar ? dwmTitlebar.maximized : (root.visibility === Window.Maximized)
-                color: pressed ? "#1E1E24" : (hovered ? "#16161A" : "transparent")
-
-                Behavior on color {
-                    ColorAnimation { duration: root.hoverDurationMs }
-                }
-
-                // Single square (normal) or offset double square (maximized)
-                Item {
-                    width: 10
-                    height: 10
-                    anchors.centerIn: parent
-
-                    Rectangle {
-                        visible: !maxButton.isMax
-                        anchors.fill: parent
-                        color: "transparent"
-                        border.width: root.hairline
-                        border.color: maxButton.hovered ? "#FAFAFA" : "#A1A1AA"
-                    }
-
-                    Rectangle {
-                        visible: maxButton.isMax
-                        x: 2
-                        y: 0
-                        width: 8
-                        height: 8
-                        color: "transparent"
-                        border.width: root.hairline
-                        border.color: maxButton.hovered ? "#FAFAFA" : "#A1A1AA"
-                    }
-
-                    Rectangle {
-                        visible: maxButton.isMax
-                        x: 0
-                        y: 2
-                        width: 8
-                        height: 8
-                        color: "#0C0C0E"
-                        border.width: root.hairline
-                        border.color: maxButton.hovered ? "#FAFAFA" : "#A1A1AA"
-                    }
-                }
-            }
-
-            // Close button
-            Rectangle {
-                id: closeButton
-                width: 46
-                height: parent.height
-                color: closeMouse.containsMouse ? "#EF4444" : "transparent"
-
-                Behavior on color {
-                    ColorAnimation { duration: root.hoverDurationMs }
-                }
-
-                Item {
-                    width: 10
-                    height: 10
-                    anchors.centerIn: parent
-
-                    Rectangle {
-                        width: 12
-                        height: root.hairline
-                        anchors.centerIn: parent
-                        rotation: 45
-                        antialiasing: true
-                        color: closeMouse.containsMouse ? "#FAFAFA" : "#A1A1AA"
-                    }
-
-                    Rectangle {
-                        width: 12
-                        height: root.hairline
-                        anchors.centerIn: parent
-                        rotation: -45
-                        antialiasing: true
-                        color: closeMouse.containsMouse ? "#FAFAFA" : "#A1A1AA"
-                    }
-                }
-
-                MouseArea {
-                    id: closeMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: {
-                        if (dwmTitlebar) {
-                            dwmTitlebar.closeWindow()
-                        } else {
-                            root.close()
-                        }
-                    }
-                }
-            }
-        }
-
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            height: root.hairline
-            color: "#1E1E24"
-        }
+        dwmTitlebar: root.activeDwmTitlebar
+        targetWindow: root
+        hitTestRoot: root.contentItem
+        title: root.title
+        onCommandPaletteRequested: root.triggerCommandPalette()
     }
 
-    // Minimal canvas placeholder (shell navigation and design system components land in LCC-004/LCC-005).
-    Rectangle {
-        id: workspaceCanvas
-        anchors.top: titlebar.bottom
+    // Bottom: 28px StatusBar
+    StatusBar {
+        id: statusBar
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        color: "#09090B"
+    }
+
+    // Middle body: Collapsible LccSidebarNav + centered Workspace Canvas (maxWidth 1440px)
+    Item {
+        id: shellBody
+        anchors.top: titleBar.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: statusBar.top
+
+        LccSidebarNav {
+            id: sidebarNav
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            navigation: root.activeNavigation
+            windowWidth: root.width
+        }
+
+        Flickable {
+            id: workspaceScroll
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: sidebarNav.right
+            anchors.right: parent.right
+            clip: true
+            contentWidth: width
+            contentHeight: Math.max(height, workspaceFrame.implicitHeight + Theme.space6 * 2)
+            boundsBehavior: Flickable.StopAtBounds
+
+            Column {
+                id: workspaceFrame
+                x: Math.round((workspaceScroll.width - width) / 2)
+                y: Theme.space6
+                width: Math.min(1440, Math.max(0, workspaceScroll.width - root.workspaceHorizontalPad * 2))
+                spacing: Theme.space5
+
+                // Route Header
+                Item {
+                    width: parent.width
+                    implicitHeight: Math.max(routeHeaderText.implicitHeight, phaseBadge.implicitHeight)
+
+                    Column {
+                        id: routeHeaderText
+                        anchors.left: parent.left
+                        anchors.right: phaseBadge.left
+                        anchors.rightMargin: Theme.space3
+                        spacing: Theme.space1
+
+                        Text {
+                            width: parent.width
+                            text: root.currentRouteTitle
+                            color: Theme.textPrimary
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.typePageTitle
+                            font.weight: Theme.typePageTitleWeight
+                            lineHeightMode: Text.FixedHeight
+                            lineHeight: Theme.typePageTitleLineHeight
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: root.currentRouteSubtitle
+                            color: Theme.textSecondary
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.typeBody
+                            font.weight: Theme.typeBodyWeight
+                            lineHeightMode: Text.FixedHeight
+                            lineHeight: Theme.typeBodyLineHeight
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+
+                    LccBadge {
+                        id: phaseBadge
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        text: "Shell Preview"
+                        variant: "neutral"
+                    }
+                }
+
+                // Clean route placeholder card (feature pages land in LCC-008..LCC-027;
+                // zero fabricated hardware/process/gaming telemetry).
+                LccCard {
+                    id: placeholderCard
+                    width: parent.width
+
+                    LccEmptyState {
+                        width: parent.width
+                        iconName: root.currentRouteIcon
+                        title: root.currentRouteTitle + " Module"
+                        description: "This module's backend service and live view are scheduled for an upcoming phase. Navigation and shell layout are active."
+                    }
+                }
+            }
+        }
+    }
+
+    // Non-blocking shell notification toast (used by Ctrl+K hook)
+    LccToast {
+        id: shellToast
+        anchors.right: parent.right
+        anchors.bottom: statusBar.top
+        anchors.rightMargin: Theme.space4
+        anchors.bottomMargin: Theme.space4
+        open: false
+        durationMs: 3000
     }
 }

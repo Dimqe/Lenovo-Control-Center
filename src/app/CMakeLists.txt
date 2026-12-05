@@ -3,6 +3,8 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Svg)
 add_library(lcc_app_lib STATIC
     AppController.hpp
     AppController.cpp
+    NavigationController.hpp
+    NavigationController.cpp
     TrayController.hpp
     TrayController.cpp
     LccSvgIconProvider.hpp

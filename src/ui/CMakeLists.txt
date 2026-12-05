@@ -7,8 +7,22 @@ qt_add_qml_module(lcc_ui_shell
     VERSION 1.0
     STATIC
     RESOURCE_PREFIX /qt/qml
+    OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/LegionControlCenter/Shell"
+    IMPORTS
+        LegionControlCenter.DesignSystem
+        LegionControlCenter.Components
     QML_FILES
+        qml/Shell/CustomTitleBar.qml
+        qml/Shell/StatusBar.qml
         qml/Shell/MainWindow.qml
+)
+
+target_link_libraries(lcc_ui_shell
+    PRIVATE
+        lcc::ui_design_system
+        lcc::ui_components
+        Qt6::Quick
+        Qt6::QuickControls2
 )
 
 add_library(lcc::ui_shell ALIAS lcc_ui_shell)
@@ -47,6 +61,9 @@ qt_add_qml_module(lcc_ui_components
         qml/Components/LccSelect.qml
         qml/Components/LccToast.qml
         qml/Components/LccEmptyState.qml
+        qml/Components/LccDataTable.qml
+        qml/Components/LccConfirmDialog.qml
+        qml/Components/LccSidebarNav.qml
 )
 
 target_link_libraries(lcc_ui_components
