@@ -23,7 +23,7 @@
 | `LCC-012` | SMBIOS Type 17, Storage/NVMe та сервіс інвентаризації | Phase 4 | Neon High | Висока / Середній | `LCC-009`, `RS-03` *(UNVERIFIED)*, `RS-06` *(UNVERIFIED)* | `PARTIAL (BLOCKED BY RS-03, RS-06 — 180/180 Debug, 181/181 Release, 181/181 CI /WX; 0 warnings; 6/6 test_smbios_parser; SMBIOS/CPU/HardwareInventoryService + базові томи готові; SMART IOCTL і Lenovo WMI відкладено)` |
 | `LCC-013` | `HardwareViewModel`, вкладки обладнання та експорт звіту | Phase 4 | Carbon High | Середня / Низький | `LCC-005`, `LCC-012` | `DONE (185/185 Debug, 186/186 Release, 186/186 CI /WX; 0 warnings; qmllint 0 warnings on HardwarePage.qml; 4/4 test_hardware_vm + 2/2 tst_hardware_page; Release --smoke-exit code 0; SMART/Lenovo WMI чесно показують Unavailable до RS-03/RS-06)` |
 | `LCC-014` | Опційний Windows Service `LegionSensorBridge` (MPL-2.0) | Phase 4 | Neon High | Висока / Високий | `LCC-007`, `LCC-012`, `RS-01` *(UNVERIFIED)* | `PARTIAL (BLOCKED BY RS-01 — 191/191 Debug, 192/192 Release, 192/192 CI /WX; 0 warnings; qmllint 0 warnings; 6/6 test_sensor_bridge_provider; Opt-In заблоковано до RS-01; .NET 8 SDK не встановлено локально)` |
-| `LCC-015` | `ProcessSnapshotService`, `WinVerifyTrust` кеш та `ProtectedGuard` | Phase 5 | Neon High | Висока / Середній | `LCC-007`, `LCC-009` | `TODO` |
+| `LCC-015` | `ProcessSnapshotService`, `WinVerifyTrust` кеш та `ProtectedGuard` | Phase 5 | Neon High | Висока / Середній | `LCC-007`, `LCC-009` | `DONE (196/196 Debug, 197/197 Release, 197/197 CI /WX; 0 warnings; 5/5 test_process_guard: ProtectedProcessGuard, ProcessSnapshotService, ProcessControlHandler (PID+CreationTime), TrustVerifierCache, live ProcessWin32Adapter)` |
 | `LCC-016` | Віртуалізована `ProcessTableModel`, інспектор та UI сторінка | Phase 5 | Carbon High | Середня / Низький | `LCC-005`, `LCC-015` | `TODO` |
 | `LCC-017` | Startup Manager (`HKCU`/`HKLM`, `StartupApproved`, Tasks) + UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008` | `TODO` |
 | `LCC-018` | Safe Temp Cleaner (allowlist, Dry-Run, Кошик, Helper) + UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008` | `TODO` |
@@ -308,7 +308,10 @@
   2. `TrustVerifierCache` (фоновий пул із `std::stop_token`, кеш за `(exePath, lastWriteTime)`).
   3. `ProtectedProcessGuard` + перевірка `(PID + CreationTime)` як у UI-шарі, так і повторно всередині `ProcessControlHandler` (`legion-helper.exe`) — **обов'язкова перевірка безпеки для хендлера Helper**.
 - **Критерії приймання:** `< 25 ms` на 300+ процесів; 100% захист критичних процесів і захист від PID reuse.
-- **Тести:** `test_process_guard.cpp`.
+- **Тести:** `tests/unit/test_process_guard.cpp` (5 тестів: `ProtectedProcessGuard`, `ProcessSnapshotService`, `ProcessControlHandler` з незалежною перевіркою `(PID + CreationTime)` у Helper, `TrustVerifierCache` кеш `(exePath, lastWriteTime)` + `< 100 ms` stop, live `ProcessWin32Adapter`).
+- **Результат реалізації (`DONE`):**
+  - **Файли реалізації:** `resources/rules/protected_processes.json`, `src/modules/processes/{CMakeLists.txt,ProtectedProcessGuard.*,ProcessSnapshotService.*}`, `src/platform/win32/{TrustVerifierCache.*,ProcessWin32Adapter.*}`, `src/helper/handlers/ProcessControlHandler.*`.
+  - **Збірка та CTest:** `windows-msvc-debug` — `196/196`, `windows-msvc-release` — `197/197`, `windows-msvc-ci` (`/WX`) — `197/197`; `0` попереджень компілятора.
 
 ### `LCC-016` — Віртуалізована `ProcessTableModel`, інспектор та UI сторінка
 - **Фаза:** Phase 5 | **Модель:** `Carbon High`

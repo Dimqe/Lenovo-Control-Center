@@ -743,3 +743,28 @@ target_link_libraries(test_sensor_bridge_provider
 lcc_apply_compiler_options(test_sensor_bridge_provider)
 
 gtest_discover_tests(test_sensor_bridge_provider)
+
+add_executable(test_process_guard
+    unit/test_process_guard.cpp
+)
+
+target_include_directories(test_process_guard
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_process_guard
+    PRIVATE
+        lcc::platform_win32
+        lcc::processes
+        lcc::helper_lib
+        lcc::ipc
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_process_guard)
+
+gtest_discover_tests(test_process_guard)
+

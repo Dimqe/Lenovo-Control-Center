@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "protectedPids": [0, 4],
+  "protectedImageNames": [
+    "system",
+    "registry",
+    "memory compression",
+    "smss.exe",
+    "csrss.exe",
+    "wininit.exe",
+    "services.exe",
+    "lsass.exe",
+    "lsm.exe",
+    "winlogon.exe",
+    "dwm.exe",
+    "svchost.exe",
+    "fontdrvhost.exe",
+    "sihost.exe",
+    "msmpeng.exe",
+    "mpdefendercoreservice.exe",
+    "securityhealthservice.exe",
+    "legion-ui.exe",
+    "legion-helper.exe"
+  ]
+}

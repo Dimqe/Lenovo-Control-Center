@@ -20,6 +20,10 @@ add_library(lcc_platform_win32 STATIC
     LenovoWmiReader.cpp
     SensorBridgeProvider.hpp
     SensorBridgeProvider.cpp
+    TrustVerifierCache.hpp
+    TrustVerifierCache.cpp
+    ProcessWin32Adapter.hpp
+    ProcessWin32Adapter.cpp
 )
 
 add_library(lcc::platform_win32 ALIAS lcc_platform_win32)
@@ -37,17 +41,21 @@ target_link_libraries(lcc_platform_win32
     PUBLIC
         lcc::core
         lcc::hardware
+        lcc::processes
         Qt6::Core
         Qt6::Gui
         Qt6::Quick
     PRIVATE
         nlohmann_json::nlohmann_json
+        advapi32
+        crypt32
         dwmapi
         dxgi
         pdh
         powrprof
         user32
         shell32
+        wintrust
 )
 
 lcc_apply_compiler_options(lcc_platform_win32)
