@@ -208,6 +208,8 @@ target_link_libraries(test_single_instance
         lcc::platform_win32
         lcc::ui_shell
         lcc_ui_shellplugin
+        lcc::ui_pages
+        lcc_ui_pagesplugin
         lcc::ui_design_system
         lcc_ui_design_systemplugin
         lcc::ui_components
@@ -380,6 +382,8 @@ target_link_libraries(tst_confirm_and_table
         lcc_ui_design_systemplugin
         lcc::ui_components
         lcc_ui_componentsplugin
+        lcc::ui_pages
+        lcc_ui_pagesplugin
         lcc::ui_shell
         lcc_ui_shellplugin
         Qt6::Core
@@ -408,4 +412,57 @@ add_custom_command(TARGET tst_confirm_and_table POST_BUILD
 add_test(
     NAME tst_confirm_and_table
     COMMAND tst_confirm_and_table -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_confirm_and_table.qml"
+)
+
+add_executable(tst_audit_page
+    qml/tst_audit_page.cpp
+)
+
+set_target_properties(tst_audit_page PROPERTIES
+    AUTOMOC ON
+)
+
+target_include_directories(tst_audit_page
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(tst_audit_page
+    PRIVATE
+        lcc::app_lib
+        lcc::core
+        lcc::ui_design_system
+        lcc_ui_design_systemplugin
+        lcc::ui_components
+        lcc_ui_componentsplugin
+        lcc::ui_pages
+        lcc_ui_pagesplugin
+        lcc::ui_shell
+        lcc_ui_shellplugin
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Qml
+        Qt6::Quick
+        Qt6::QuickControls2
+        Qt6::Svg
+        Qt6::QuickTest
+)
+
+lcc_apply_compiler_options(tst_audit_page)
+
+add_custom_command(TARGET tst_audit_page POST_BUILD
+    COMMAND "${LCC_WINDEPLOYQT_EXECUTABLE}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
+        --no-translations
+        --no-system-d3d-compiler
+        --no-opengl-sw
+        --qmldir "${CMAKE_SOURCE_DIR}/src/ui/qml"
+        --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/qml"
+        "$<TARGET_FILE:tst_audit_page>"
+    COMMENT "Deploying Qt 6.12.1 runtime DLLs and QML imports for tst_audit_page"
+)
+
+add_test(
+    NAME tst_audit_page
+    COMMAND tst_audit_page -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_audit_page.qml"
 )

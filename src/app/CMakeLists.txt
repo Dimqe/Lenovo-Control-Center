@@ -3,6 +3,10 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Svg)
 add_library(lcc_app_lib STATIC
     AppController.hpp
     AppController.cpp
+    AuditViewModel.hpp
+    AuditViewModel.cpp
+    ConfirmDialogBridge.hpp
+    ConfirmDialogBridge.cpp
     NavigationController.hpp
     NavigationController.cpp
     TrayController.hpp
@@ -57,6 +61,8 @@ target_link_libraries(legion-ui
         lcc_ui_design_systemplugin
         lcc::ui_components
         lcc_ui_componentsplugin
+        lcc::ui_pages
+        lcc_ui_pagesplugin
         lcc::ui_shell
         lcc_ui_shellplugin
         Qt6::Core

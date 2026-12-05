@@ -11,6 +11,7 @@ qt_add_qml_module(lcc_ui_shell
     IMPORTS
         LegionControlCenter.DesignSystem
         LegionControlCenter.Components
+        LegionControlCenter.Pages
     QML_FILES
         qml/Shell/CustomTitleBar.qml
         qml/Shell/StatusBar.qml
@@ -21,11 +22,35 @@ target_link_libraries(lcc_ui_shell
     PRIVATE
         lcc::ui_design_system
         lcc::ui_components
+        lcc::ui_pages
         Qt6::Quick
         Qt6::QuickControls2
 )
 
 add_library(lcc::ui_shell ALIAS lcc_ui_shell)
+
+qt_add_qml_module(lcc_ui_pages
+    URI LegionControlCenter.Pages
+    VERSION 1.0
+    STATIC
+    RESOURCE_PREFIX /qt/qml
+    OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/LegionControlCenter/Pages"
+    IMPORTS
+        LegionControlCenter.DesignSystem
+        LegionControlCenter.Components
+    QML_FILES
+        qml/Pages/AuditPage.qml
+)
+
+target_link_libraries(lcc_ui_pages
+    PRIVATE
+        lcc::ui_design_system
+        lcc::ui_components
+        Qt6::Quick
+        Qt6::QuickControls2
+)
+
+add_library(lcc::ui_pages ALIAS lcc_ui_pages)
 
 set_source_files_properties(qml/DesignSystem/Theme.qml PROPERTIES
     QT_QML_SINGLETON_TYPE TRUE

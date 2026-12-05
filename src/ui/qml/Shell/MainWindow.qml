@@ -1,6 +1,7 @@
 import QtQuick
 import LegionControlCenter.DesignSystem
 import LegionControlCenter.Components
+import LegionControlCenter.Pages
 
 Window {
     id: root
@@ -21,6 +22,13 @@ Window {
         ? dwmTitlebar : null
     readonly property var activeNavigation: (typeof navigationController !== "undefined" && navigationController !== null)
         ? navigationController : null
+    readonly property var activeAuditViewModel: (typeof auditViewModel !== "undefined" && auditViewModel !== null)
+        ? auditViewModel : null
+    readonly property var activeConfirmDialogBridge: (typeof confirmDialogBridge !== "undefined" && confirmDialogBridge !== null)
+        ? confirmDialogBridge : null
+
+    readonly property alias confirmDialog: globalConfirmDialog
+    readonly property alias auditPageView: auditPageItem
 
     readonly property int titlebarHeight: titleBar.titlebarHeight
     readonly property bool reducedMotion: Theme.reducedMotion
@@ -112,33 +120,36 @@ Window {
             windowWidth: root.width
         }
 
-        Flickable {
-            id: workspaceScroll
+        Item {
+            id: workspaceContainer
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.left: sidebarNav.right
             anchors.right: parent.right
             clip: true
-            contentWidth: width
-            contentHeight: Math.max(height, workspaceFrame.implicitHeight + Theme.space6 * 2)
-            boundsBehavior: Flickable.StopAtBounds
 
-            Column {
-                id: workspaceFrame
-                x: Math.round((workspaceScroll.width - width) / 2)
-                y: Theme.space6
-                width: Math.min(1440, Math.max(0, workspaceScroll.width - root.workspaceHorizontalPad * 2))
-                spacing: Theme.space5
+            // Audit Log route uses full-height split layout so LccDataTable virtualizes cleanly.
+            Item {
+                id: auditWorkspace
+                visible: root.currentRouteId === "audit"
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.topMargin: Theme.space6
+                anchors.bottomMargin: Theme.space5
+                width: Math.min(1440, Math.max(0, workspaceContainer.width - root.workspaceHorizontalPad * 2))
 
-                // Route Header
                 Item {
-                    width: parent.width
-                    implicitHeight: Math.max(routeHeaderText.implicitHeight, phaseBadge.implicitHeight)
+                    id: auditRouteHeader
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    implicitHeight: Math.max(auditRouteHeaderText.implicitHeight, auditRouteBadge.implicitHeight)
 
                     Column {
-                        id: routeHeaderText
+                        id: auditRouteHeaderText
                         anchors.left: parent.left
-                        anchors.right: phaseBadge.left
+                        anchors.right: auditRouteBadge.left
                         anchors.rightMargin: Theme.space3
                         spacing: Theme.space1
 
@@ -168,26 +179,151 @@ Window {
                     }
 
                     LccBadge {
-                        id: phaseBadge
+                        id: auditRouteBadge
                         anchors.right: parent.right
                         anchors.top: parent.top
-                        text: "Shell Preview"
-                        variant: "neutral"
+                        text: "Verified Rollback"
+                        variant: "info"
                     }
                 }
 
-                // Clean route placeholder card (feature pages land in LCC-008..LCC-027;
-                // zero fabricated hardware/process/gaming telemetry).
-                LccCard {
-                    id: placeholderCard
-                    width: parent.width
+                AuditPage {
+                    id: auditPageItem
+                    anchors.top: auditRouteHeader.bottom
+                    anchors.topMargin: Theme.space4
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    auditViewModel: root.activeAuditViewModel
+                }
+            }
 
-                    LccEmptyState {
+            Flickable {
+                id: workspaceScroll
+                visible: root.currentRouteId !== "audit"
+                anchors.fill: parent
+                clip: true
+                contentWidth: width
+                contentHeight: Math.max(height, workspaceFrame.implicitHeight + Theme.space6 * 2)
+                boundsBehavior: Flickable.StopAtBounds
+
+                Column {
+                    id: workspaceFrame
+                    x: Math.round((workspaceScroll.width - width) / 2)
+                    y: Theme.space6
+                    width: Math.min(1440, Math.max(0, workspaceScroll.width - root.workspaceHorizontalPad * 2))
+                    spacing: Theme.space5
+
+                    // Route Header
+                    Item {
                         width: parent.width
-                        iconName: root.currentRouteIcon
-                        title: root.currentRouteTitle + " Module"
-                        description: "This module's backend service and live view are scheduled for an upcoming phase. Navigation and shell layout are active."
+                        implicitHeight: Math.max(routeHeaderText.implicitHeight, phaseBadge.implicitHeight)
+
+                        Column {
+                            id: routeHeaderText
+                            anchors.left: parent.left
+                            anchors.right: phaseBadge.left
+                            anchors.rightMargin: Theme.space3
+                            spacing: Theme.space1
+
+                            Text {
+                                width: parent.width
+                                text: root.currentRouteTitle
+                                color: Theme.textPrimary
+                                font.family: Theme.fontUi
+                                font.pixelSize: Theme.typePageTitle
+                                font.weight: Theme.typePageTitleWeight
+                                lineHeightMode: Text.FixedHeight
+                                lineHeight: Theme.typePageTitleLineHeight
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                width: parent.width
+                                text: root.currentRouteSubtitle
+                                color: Theme.textSecondary
+                                font.family: Theme.fontUi
+                                font.pixelSize: Theme.typeBody
+                                font.weight: Theme.typeBodyWeight
+                                lineHeightMode: Text.FixedHeight
+                                lineHeight: Theme.typeBodyLineHeight
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+
+                        LccBadge {
+                            id: phaseBadge
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            text: "Shell Preview"
+                            variant: "neutral"
+                        }
                     }
+
+                    // Clean route placeholder card (feature pages land in LCC-009..LCC-027;
+                    // zero fabricated hardware/process/gaming telemetry).
+                    LccCard {
+                        id: placeholderCard
+                        width: parent.width
+
+                        LccEmptyState {
+                            width: parent.width
+                            iconName: root.currentRouteIcon
+                            title: root.currentRouteTitle + " Module"
+                            description: "This module's backend service and live view are scheduled for an upcoming phase. Navigation and shell layout are active."
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Global modal confirmation dialog driven by ConfirmDialogBridge (TASKS.md LCC-008)
+    LccConfirmDialog {
+        id: globalConfirmDialog
+        parent: root.contentItem
+        title: root.activeConfirmDialogBridge ? root.activeConfirmDialogBridge.title : ""
+        description: root.activeConfirmDialogBridge ? root.activeConfirmDialogBridge.description : ""
+        riskLevel: root.activeConfirmDialogBridge ? root.activeConfirmDialogBridge.riskLevel : "safe"
+        requiresElevation: root.activeConfirmDialogBridge ? root.activeConfirmDialogBridge.requiresElevation : false
+        reversible: root.activeConfirmDialogBridge ? root.activeConfirmDialogBridge.reversible : true
+        requireIrreversibleAck: root.activeConfirmDialogBridge ? root.activeConfirmDialogBridge.requireIrreversibleAck : false
+        irreversibleAckText: root.activeConfirmDialogBridge
+            ? root.activeConfirmDialogBridge.irreversibleAckText
+            : "I understand this action cannot be undone."
+        targetSummary: root.activeConfirmDialogBridge ? root.activeConfirmDialogBridge.targetSummary : ""
+        diffItems: root.activeConfirmDialogBridge ? root.activeConfirmDialogBridge.diffItems : []
+        confirmText: root.activeConfirmDialogBridge ? root.activeConfirmDialogBridge.confirmText : "Confirm"
+        cancelText: root.activeConfirmDialogBridge ? root.activeConfirmDialogBridge.cancelText : "Cancel"
+        busy: root.activeConfirmDialogBridge ? root.activeConfirmDialogBridge.busy : false
+
+        onConfirmed: {
+            if (root.activeConfirmDialogBridge) {
+                root.activeConfirmDialogBridge.accept()
+            }
+        }
+        onCancelled: {
+            if (root.activeConfirmDialogBridge) {
+                root.activeConfirmDialogBridge.reject()
+            }
+        }
+    }
+
+    Connections {
+        target: root.activeConfirmDialogBridge
+        enabled: root.activeConfirmDialogBridge !== null
+
+        function onDialogStateChanged() {
+            if (!root.activeConfirmDialogBridge) {
+                return
+            }
+            if (root.activeConfirmDialogBridge.open) {
+                if (!globalConfirmDialog.opened && !globalConfirmDialog.visible) {
+                    globalConfirmDialog.open()
+                }
+            } else {
+                if (globalConfirmDialog.opened || globalConfirmDialog.visible) {
+                    globalConfirmDialog.close()
                 }
             }
         }
