@@ -45,7 +45,7 @@
      - *Smoke-тест збірки (перевірено):* окремий тестовий проєкт **Qt Widgets** успішно сконфігуровано й зібрано (`CMake 3.31.12` + `Ninja 1.13.2` + `MSVC v143` `19.44.35230` через `vcvars64.bat -vcvars_ver=14.44`), запущено та розгорнуто через `windeployqt` *(сам Legion Control Center не використовує `Qt6::Widgets`)*.
      - *CMake `find_package(Qt6 ...)` (перевірено в `LCC-001`):* усі 10 обов’язкових компонентів (`Core`, `Gui`, `Qml`, `Quick`, `QuickControls2`, `QuickLayouts`, `Svg`, `Concurrent`, `Test`, `QuickTest`) успішно знайдено у `C:/Qt/6.12.1/msvc2022_64/lib/cmake/Qt6` (`Qt 6.12.1`). *(Опційний приватний плагін `Qt6QmlAssetDownloaderPrivate` видає CMake warning про відсутній `Qt6TaskTree`, що не впливає на 10 потрібних компонентів.)*
      - *Перевірено у `LCC-003`:* лінкування та runtime `Qt6::Core/Gui/Qml/Quick/QuickControls2/Test`, `qt_add_qml_module`, рендеринг **Direct3D 11 RHI** (`430 ms` холодний старт у Release), `windeployqt --qmldir` (`0` `Qt6Widgets.dll` та `0` GPLv3-модулів).
-     - *Залишається перевірити у `LCC-004`:* лінкування/runtime `Qt6::Svg` (`LccSvgIconProvider`) та `QuickTest`.
+     - *Перевірено у `LCC-004`:* лінкування та runtime `Qt6::Svg` (`LccSvgIconProvider`, DPR `1.0x`/`1.25x`/`1.5x`, `QCache`), `Qt6::QuickTest` (`tst_base_components`), шрифти `Inter v4.1` / `JetBrains Mono v2.304` та 42 Lucide `1.87.0` SVG (`resources/PROVENANCE.md`), `Qt6Svg.dll` у `windeployqt` (`FORBIDDEN_DLLS=NONE`).
 
 ### 1.3. Аудит модулів Qt 6.12 для іконок та ефектів (`IconImage`, `ColorOverlay`, `MultiEffect`)
 1. **`ColorOverlay`:** Видалено у Qt 6 (застарілий пакет `Qt5Compat.GraphicalEffects` **заборонений**).
@@ -176,7 +176,7 @@
 3. Усі зовнішні завантаження асетів (`Inter v4.1`, `JetBrains Mono v2.304`, `Lucide 1.87.0`) фіксуються через SHA-256 у `resources/PROVENANCE.md` під час `LCC-004`.
 4. **Результати перевірки середовища у `LCC-001` та залишкові перевірки (`LCC-003` / `LCC-004`):**
    - *Перевірено у `LCC-001`:* overlay-триплет `cmake/triplets/x64-windows.cmake` (`set(VCPKG_PLATFORM_TOOLSET v143)`) гарантує, що `vcpkg` збирає всі 5 пакетів (`fmt 12.2.0#1`, `gtest 1.18.0`, `nlohmann-json 3.12.0#2`, `spdlog 1.17.0#1`, `sqlite3 3.53.4#2`) під **`MSVC v143`** (`14.44.35207` / `19.44.35230.0`), а не `v145`; `CMakePresets.json` коректно працює з пробілами в шляху та тримає `binaryDir` поза OneDrive (`%LOCALAPPDATA%\LegionControlCenter\build\<preset>`); `find_package(Qt6 ...)` знаходить усі 10 компонентів включно з `QuickTest`.
-   - *Перевірено у `LCC-003`:* `legion-ui.exe` та `test_single_instance.exe` лінкуються й працюють із `Qt6::Qml/Quick/QuickControls2`, рендерять через Direct3D 11 RHI та розгортаються через `windeployqt --qmldir` без `Qt6Widgets.dll` і заборонених модулів. Залишається перевірити `Qt6::Svg` та `QuickTest` у `LCC-004`.
+   - *Перевірено у `LCC-003` / `LCC-004`:* `legion-ui.exe`, `test_single_instance.exe`, `test_svg_icon_provider.exe` та `tst_base_components.exe` лінкуються й працюють із `Qt6::Qml/Quick/QuickControls2/Svg/QuickTest`, рендерять через Direct3D 11 RHI та розгортаються через `windeployqt --qmldir` (`Qt6Svg.dll` присутня; `0` `Qt6Widgets.dll` і `0` заборонених GPLv3-модулів).
 
 ---
 

@@ -1,16 +1,20 @@
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Svg)
 
 add_library(lcc_app_lib STATIC
     AppController.hpp
     AppController.cpp
     TrayController.hpp
     TrayController.cpp
+    LccSvgIconProvider.hpp
+    LccSvgIconProvider.cpp
+    "${CMAKE_SOURCE_DIR}/resources/resources.qrc"
 )
 
 add_library(lcc::app_lib ALIAS lcc_app_lib)
 
 set_target_properties(lcc_app_lib PROPERTIES
     AUTOMOC ON
+    AUTORCC ON
 )
 
 target_include_directories(lcc_app_lib
@@ -26,6 +30,7 @@ target_link_libraries(lcc_app_lib
         Qt6::Gui
         Qt6::Quick
     PRIVATE
+        Qt6::Svg
         user32
         shell32
 )
@@ -46,6 +51,10 @@ target_link_libraries(legion-ui
         lcc::app_lib
         lcc::core
         lcc::platform_win32
+        lcc::ui_design_system
+        lcc_ui_design_systemplugin
+        lcc::ui_components
+        lcc_ui_componentsplugin
         lcc::ui_shell
         lcc_ui_shellplugin
         Qt6::Core

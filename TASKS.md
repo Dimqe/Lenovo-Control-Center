@@ -12,7 +12,7 @@
 | `LCC-001` | CMake/vcpkg скелет, `lcc_core` та базові контракти (`Frozen`) | Phase 0 | Neon High | Середня / Низький | — *(спайк `RS-08` `VERIFIED`)* | `DONE (Frozen at b0778e1; 16/16 Debug, 17/17 Release & CI /WX)` |
 | `LCC-002` | SQLite шар, `AuditLogRepository` та `EventBus` | Phase 0 | Carbon High | Середня / Низький | `LCC-001` | `DONE (69/69 Debug, 70/70 Release & CI /WX)` |
 | `LCC-003` | Qt 6 Quick bootstrap, DWM Titlebar та System Tray | Phase 1 | Neon High | Висока / Середній | `LCC-001`, `RS-05` *(VERIFIED)* | `IN_PROGRESS (Ready for Review — 77/77 Debug, 78/78 Release & CI /WX; 430 ms cold start; manual 150% & Snap flyout QA deferred to LCC-005)` |
-| `LCC-004` | `Theme.qml`, `LccSvgIconProvider`, шрифти та базові `Lcc*` | Phase 1 | Carbon High | Середня / Низький | `LCC-003` | `TODO` |
+| `LCC-004` | `Theme.qml`, `LccSvgIconProvider`, шрифти та базові `Lcc*` | Phase 1 | Carbon High | Середня / Низький | `LCC-003` | `DONE (84/84 Debug, 85/85 Release & CI /WX; Qt6::Svg & QuickTest verified; FORBIDDEN_DLLS=NONE; manual visual DPI QA deferred to LCC-005)` |
 | `LCC-005` | Складні UI-компоненти (`LccDataTable`, `LccConfirmDialog`, Shell) | Phase 1 | Carbon High | Середня / Середній | `LCC-004` | `TODO` |
 | `LCC-006` | Named Pipe IPC (zero-argv-secret), DACL та allowlist | Phase 2 | Neon High | Висока / Високий | `LCC-001` | `TODO` |
 | `LCC-007` | `legion-helper.exe`, `ActionCoordinator` та `RollbackEngine` | Phase 2 | Neon High | Висока / Високий | `LCC-002`, `LCC-006` | `TODO` |

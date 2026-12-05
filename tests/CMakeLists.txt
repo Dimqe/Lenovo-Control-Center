@@ -93,7 +93,7 @@ lcc_apply_compiler_options(test_sqlite_audit)
 
 gtest_discover_tests(test_sqlite_audit)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Test)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Svg Test QuickTest)
 
 add_executable(test_single_instance
     unit/test_single_instance.cpp
@@ -140,3 +140,85 @@ add_custom_command(TARGET test_single_instance POST_BUILD
 )
 
 gtest_discover_tests(test_single_instance)
+
+add_executable(test_svg_icon_provider
+    unit/test_svg_icon_provider.cpp
+)
+
+target_include_directories(test_svg_icon_provider
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_svg_icon_provider
+    PRIVATE
+        lcc::app_lib
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Quick
+        Qt6::Svg
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_svg_icon_provider)
+
+add_custom_command(TARGET test_svg_icon_provider POST_BUILD
+    COMMAND "${LCC_WINDEPLOYQT_EXECUTABLE}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
+        --no-translations
+        --no-system-d3d-compiler
+        --no-opengl-sw
+        "$<TARGET_FILE:test_svg_icon_provider>"
+    COMMENT "Deploying Qt 6.12.1 runtime DLLs for test_svg_icon_provider"
+)
+
+gtest_discover_tests(test_svg_icon_provider)
+
+add_executable(tst_base_components
+    qml/tst_base_components.cpp
+)
+
+set_target_properties(tst_base_components PROPERTIES
+    AUTOMOC ON
+)
+
+target_include_directories(tst_base_components
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(tst_base_components
+    PRIVATE
+        lcc::app_lib
+        lcc::ui_design_system
+        lcc_ui_design_systemplugin
+        lcc::ui_components
+        lcc_ui_componentsplugin
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Qml
+        Qt6::Quick
+        Qt6::QuickControls2
+        Qt6::Svg
+        Qt6::QuickTest
+)
+
+lcc_apply_compiler_options(tst_base_components)
+
+add_custom_command(TARGET tst_base_components POST_BUILD
+    COMMAND "${LCC_WINDEPLOYQT_EXECUTABLE}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
+        --no-translations
+        --no-system-d3d-compiler
+        --no-opengl-sw
+        --qmldir "${CMAKE_SOURCE_DIR}/src/ui/qml"
+        --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/qml"
+        "$<TARGET_FILE:tst_base_components>"
+    COMMENT "Deploying Qt 6.12.1 runtime DLLs and QML imports for tst_base_components"
+)
+
+add_test(
+    NAME tst_base_components
+    COMMAND tst_base_components -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_base_components.qml"
+)

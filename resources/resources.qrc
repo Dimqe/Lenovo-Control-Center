@@ -1,0 +1,54 @@
+<RCC>
+    <qresource prefix="/fonts">
+        <file alias="Inter-Regular.ttf">fonts/Inter-Regular.ttf</file>
+        <file alias="Inter-Medium.ttf">fonts/Inter-Medium.ttf</file>
+        <file alias="Inter-SemiBold.ttf">fonts/Inter-SemiBold.ttf</file>
+        <file alias="JetBrainsMono-Regular.ttf">fonts/JetBrainsMono-Regular.ttf</file>
+        <file alias="JetBrainsMono-Medium.ttf">fonts/JetBrainsMono-Medium.ttf</file>
+        <file alias="JetBrainsMono-SemiBold.ttf">fonts/JetBrainsMono-SemiBold.ttf</file>
+    </qresource>
+    <qresource prefix="/icons/lucide">
+        <file alias="activity.svg">icons/lucide/activity.svg</file>
+        <file alias="check.svg">icons/lucide/check.svg</file>
+        <file alias="chevron-down.svg">icons/lucide/chevron-down.svg</file>
+        <file alias="chevron-left.svg">icons/lucide/chevron-left.svg</file>
+        <file alias="chevron-right.svg">icons/lucide/chevron-right.svg</file>
+        <file alias="chevron-up.svg">icons/lucide/chevron-up.svg</file>
+        <file alias="circle-check.svg">icons/lucide/circle-check.svg</file>
+        <file alias="circle-exclamation-point.svg">icons/lucide/circle-exclamation-point.svg</file>
+        <file alias="command.svg">icons/lucide/command.svg</file>
+        <file alias="cpu.svg">icons/lucide/cpu.svg</file>
+        <file alias="download.svg">icons/lucide/download.svg</file>
+        <file alias="external-link.svg">icons/lucide/external-link.svg</file>
+        <file alias="fan.svg">icons/lucide/fan.svg</file>
+        <file alias="folder-open.svg">icons/lucide/folder-open.svg</file>
+        <file alias="funnel.svg">icons/lucide/funnel.svg</file>
+        <file alias="gamepad-2.svg">icons/lucide/gamepad-2.svg</file>
+        <file alias="hard-drive.svg">icons/lucide/hard-drive.svg</file>
+        <file alias="inbox.svg">icons/lucide/inbox.svg</file>
+        <file alias="info.svg">icons/lucide/info.svg</file>
+        <file alias="layout-dashboard.svg">icons/lucide/layout-dashboard.svg</file>
+        <file alias="loader-circle.svg">icons/lucide/loader-circle.svg</file>
+        <file alias="lock.svg">icons/lucide/lock.svg</file>
+        <file alias="memory-stick.svg">icons/lucide/memory-stick.svg</file>
+        <file alias="panel-left.svg">icons/lucide/panel-left.svg</file>
+        <file alias="play.svg">icons/lucide/play.svg</file>
+        <file alias="plus.svg">icons/lucide/plus.svg</file>
+        <file alias="refresh-cw.svg">icons/lucide/refresh-cw.svg</file>
+        <file alias="rotate-ccw.svg">icons/lucide/rotate-ccw.svg</file>
+        <file alias="scroll-text.svg">icons/lucide/scroll-text.svg</file>
+        <file alias="search.svg">icons/lucide/search.svg</file>
+        <file alias="settings.svg">icons/lucide/settings.svg</file>
+        <file alias="shield-check.svg">icons/lucide/shield-check.svg</file>
+        <file alias="shield-exclamation-point.svg">icons/lucide/shield-exclamation-point.svg</file>
+        <file alias="sliders-horizontal.svg">icons/lucide/sliders-horizontal.svg</file>
+        <file alias="square.svg">icons/lucide/square.svg</file>
+        <file alias="terminal.svg">icons/lucide/terminal.svg</file>
+        <file alias="thermometer.svg">icons/lucide/thermometer.svg</file>
+        <file alias="trash.svg">icons/lucide/trash.svg</file>
+        <file alias="triangle-exclamation-point.svg">icons/lucide/triangle-exclamation-point.svg</file>
+        <file alias="workflow.svg">icons/lucide/workflow.svg</file>
+        <file alias="x.svg">icons/lucide/x.svg</file>
+        <file alias="zap.svg">icons/lucide/zap.svg</file>
+    </qresource>
+</RCC>

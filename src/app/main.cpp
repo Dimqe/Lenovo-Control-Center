@@ -1,10 +1,12 @@
 #include "AppController.hpp"
+#include "LccSvgIconProvider.hpp"
 #include "SingleInstanceGuard.hpp"
 
 #include "lcc/services/Logger.hpp"
 
 #include <QCommandLineOption>
 #include <QCommandLineParser>
+#include <QFontDatabase>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -77,7 +79,25 @@ int main(int argc, char* argv[]) {
 
     app.setQuitOnLastWindowClosed(smokeExit);
 
+    Q_INIT_RESOURCE(resources);
+    static const QString kBundledFonts[] = {
+        QStringLiteral(":/fonts/Inter-Regular.ttf"),
+        QStringLiteral(":/fonts/Inter-Medium.ttf"),
+        QStringLiteral(":/fonts/Inter-SemiBold.ttf"),
+        QStringLiteral(":/fonts/JetBrainsMono-Regular.ttf"),
+        QStringLiteral(":/fonts/JetBrainsMono-Medium.ttf"),
+        QStringLiteral(":/fonts/JetBrainsMono-SemiBold.ttf"),
+    };
+    for (const QString& fontPath : kBundledFonts) {
+        if (QFontDatabase::addApplicationFont(fontPath) < 0) {
+            if (auto log = lcc::Logger::get()) {
+                log->warn("Failed to register bundled font resource: {}", fontPath.toStdString());
+            }
+        }
+    }
+
     QQmlApplicationEngine engine;
+    engine.addImageProvider(QStringLiteral("lcc-icons"), new lcc::app::LccSvgIconProvider());
     engine.rootContext()->setContextProperty(QStringLiteral("appController"), &controller);
     engine.rootContext()->setContextProperty(QStringLiteral("dwmTitlebar"), controller.dwmTitlebar());
 

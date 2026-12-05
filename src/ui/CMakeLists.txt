@@ -1,4 +1,4 @@
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2)
 
 set(CMAKE_AUTOMOC ON)
 
@@ -12,3 +12,48 @@ qt_add_qml_module(lcc_ui_shell
 )
 
 add_library(lcc::ui_shell ALIAS lcc_ui_shell)
+
+set_source_files_properties(qml/DesignSystem/Theme.qml PROPERTIES
+    QT_QML_SINGLETON_TYPE TRUE
+)
+
+qt_add_qml_module(lcc_ui_design_system
+    URI LegionControlCenter.DesignSystem
+    VERSION 1.0
+    STATIC
+    RESOURCE_PREFIX /qt/qml
+    OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/LegionControlCenter/DesignSystem"
+    QML_FILES
+        qml/DesignSystem/Theme.qml
+)
+
+add_library(lcc::ui_design_system ALIAS lcc_ui_design_system)
+
+qt_add_qml_module(lcc_ui_components
+    URI LegionControlCenter.Components
+    VERSION 1.0
+    STATIC
+    RESOURCE_PREFIX /qt/qml
+    OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/LegionControlCenter/Components"
+    IMPORTS
+        LegionControlCenter.DesignSystem
+    QML_FILES
+        qml/Components/LccIcon.qml
+        qml/Components/LccButton.qml
+        qml/Components/LccCard.qml
+        qml/Components/LccBadge.qml
+        qml/Components/LccInput.qml
+        qml/Components/LccToggle.qml
+        qml/Components/LccSelect.qml
+        qml/Components/LccToast.qml
+        qml/Components/LccEmptyState.qml
+)
+
+target_link_libraries(lcc_ui_components
+    PRIVATE
+        lcc::ui_design_system
+        Qt6::Quick
+        Qt6::QuickControls2
+)
+
+add_library(lcc::ui_components ALIAS lcc_ui_components)
