@@ -1,6 +1,8 @@
 find_package(nlohmann_json CONFIG REQUIRED)
 
 add_library(lcc_optimizer STATIC
+    CleanerService.hpp
+    CleanerService.cpp
     StartupService.hpp
     StartupService.cpp
 )

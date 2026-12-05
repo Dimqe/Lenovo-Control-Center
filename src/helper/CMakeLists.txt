@@ -9,6 +9,8 @@ add_library(lcc_helper_lib STATIC
     handlers/ProcessControlHandler.cpp
     handlers/StartupHandler.hpp
     handlers/StartupHandler.cpp
+    handlers/TempCleanerHandler.hpp
+    handlers/TempCleanerHandler.cpp
 )
 
 add_library(lcc::helper_lib ALIAS lcc_helper_lib)

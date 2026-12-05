@@ -26,7 +26,7 @@
 | `LCC-015` | `ProcessSnapshotService`, `WinVerifyTrust` кеш та `ProtectedGuard` | Phase 5 | Neon High | Висока / Середній | `LCC-007`, `LCC-009` | `DONE (196/196 Debug, 197/197 Release, 197/197 CI /WX; 0 warnings; 5/5 test_process_guard: ProtectedProcessGuard, ProcessSnapshotService, ProcessControlHandler (PID+CreationTime), TrustVerifierCache, live ProcessWin32Adapter)` |
 | `LCC-016` | Віртуалізована `ProcessTableModel`, інспектор та UI сторінка | Phase 5 | Carbon High | Середня / Низький | `LCC-005`, `LCC-015` | `DONE (200/200 Debug, 201/201 Release, 201/201 CI /WX; 0 warnings; qmllint 0 warnings on ProcessesPage.qml & ProcessInspectorDrawer.qml; FORBIDDEN_DLLS=NONE; Release --smoke-exit code 0; 3/3 test_process_model + 2/2 tst_processes_page)` |
 | `LCC-017` | Startup Manager (`HKCU`/`HKLM`, `StartupApproved`, Tasks) + UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008` | `DONE (207/207 Debug, 208/208 Release, 208/208 CI /WX; 0 warnings; qmllint 0 warnings on StartupTab.qml; FORBIDDEN_DLLS=NONE; Release --smoke-exit code 0; 6/6 test_startup_service incl. live Win11 enumerate + isolated HKCU REG_BINARY round-trip + 2/2 tst_startup_tab; live elevated HKLM/CommonStartup UAC mutation UNVERIFIED — manual QA)` |
-| `LCC-018` | Safe Temp Cleaner (allowlist, Dry-Run, Кошик, Helper) + UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008` | `TODO` |
+| `LCC-018` | Safe Temp Cleaner (allowlist, Dry-Run, Кошик, Helper) + UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008` | `DONE (Core/Win32/Helper — UI integration deferred to LCC-020; 212/212 Debug, 213/213 Release, 213/213 CI /WX; 0 warnings; 5/5 test_cleaner_policy incl. live Win32 NTFS scan + TOCTOU guard + locked-file partial_success; live elevated %SystemRoot%\Temp UAC purge UNVERIFIED — manual QA)` |
 | `LCC-019` | Багатопотоковий NTFS-безпечний Storage Analyzer + UI | Phase 6 | Neon High | Висока / Середній | `LCC-005` | `TODO` |
 | `LCC-020` | Curated Settings Engine, Bloatware Detector & Optimizer Hub UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008`, `LCC-017`, `LCC-018`, `LCC-019` | `TODO` |
 | `LCC-021` | `HotkeyManager`, `ILauncherProvider` та Fuzzy/Frecency Ranker | Phase 7 | Neon High | Висока / Середній | `LCC-002`, `LCC-003` | `TODO` |
@@ -361,7 +361,11 @@
   2. Обов'язковий Dry-Run звіт, `AlreadyRunning` lock, Кошик (`FOF_ALLOWUNDO`), `partial_success` для заблокованих файлів.
   3. `TempCleanerHandler` у `legion-helper.exe`: ігнорує довільні шляхи, очищує виключно системний `%SystemRoot%\Temp`.
 - **Критерії приймання:** Жоден шлях поза allowlist чи через symlink не може бути очищений; заблоковані файли не зривають прохід.
-- **Тести:** `test_cleaner_policy.cpp`.
+- **Тести:** `tests/unit/test_cleaner_policy.cpp` (5 тестів: `CleanerPolicySecurityTest` — канонічний root/traversal/prefix-атака/ThumbnailCache allowlist/24h поріг; `CleanerServiceDryRunConfirmAndConcurrencyTest` — обов'язковий Dry-Run + Diff-Preview + підтвердження, `AlreadyRunning` lock, `PartialSuccess`; `CleanerServiceHelperAndRollbackTest` — `ElevationRequired`/`ElevationCancelled`, `CleanerRollbackHandler` + `RollbackConflict`; `TempCleanerHandlerHelperTest` — незалежна Helper-side валідація; `TempCleanerWin32LiveIntegrationTest` — живий Win32 NTFS тест сканування, TOCTOU-блокування та `LockedSkipped`).
+- **Результат реалізації (`DONE` — без UI, інтеграція UI в `LCC-020`):**
+  - **Файли реалізації:** `src/modules/optimizer/CleanerService.{hpp,cpp}`, `src/platform/win32/TempCleanerWin32.{hpp,cpp}`, `src/helper/handlers/TempCleanerHandler.{hpp,cpp}`.
+  - **Збірка та CTest:** `windows-msvc-debug` — `212/212`, `windows-msvc-release` — `213/213`, `windows-msvc-ci` (`/WX`) — `213/213`; `0` попереджень.
+  - **Обмеження / `UNVERIFIED`:** жива інтерактивна UAC-очистка `%SystemRoot%\Temp` через elevated `legion-helper.exe` потребує ручного UAC QA.
 
 ### `LCC-019` — Багатопотоковий NTFS-безпечний Storage Analyzer + UI
 - **Фаза:** Phase 6 | **Модель:** `Neon High` *(NTFS reparse points, OneDrive placeholder guard, `std::stop_token`)*

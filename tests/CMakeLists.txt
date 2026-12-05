@@ -933,3 +933,27 @@ add_test(
     NAME tst_startup_tab
     COMMAND tst_startup_tab -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_startup_tab.qml"
 )
+
+add_executable(test_cleaner_policy
+    unit/test_cleaner_policy.cpp
+)
+
+target_include_directories(test_cleaner_policy
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_cleaner_policy
+    PRIVATE
+        lcc::platform_win32
+        lcc::optimizer
+        lcc::helper_lib
+        lcc::ipc
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_cleaner_policy)
+
+gtest_discover_tests(test_cleaner_policy)
