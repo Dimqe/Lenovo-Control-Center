@@ -5,6 +5,8 @@ add_library(lcc_platform_win32 STATIC
     DwmTitlebar.cpp
     SingleInstanceGuard.hpp
     SingleInstanceGuard.cpp
+    WinApiTelemetryProvider.hpp
+    WinApiTelemetryProvider.cpp
 )
 
 add_library(lcc::platform_win32 ALIAS lcc_platform_win32)
@@ -26,6 +28,9 @@ target_link_libraries(lcc_platform_win32
         Qt6::Quick
     PRIVATE
         dwmapi
+        dxgi
+        pdh
+        powrprof
         user32
         shell32
 )

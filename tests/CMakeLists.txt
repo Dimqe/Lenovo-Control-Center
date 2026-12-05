@@ -190,6 +190,49 @@ lcc_apply_compiler_options(test_privileged_action_client)
 
 gtest_discover_tests(test_privileged_action_client)
 
+add_executable(test_telemetry_hub
+    unit/test_telemetry_hub.cpp
+)
+
+target_include_directories(test_telemetry_hub
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_telemetry_hub
+    PRIVATE
+        lcc::dashboard
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_telemetry_hub)
+
+gtest_discover_tests(test_telemetry_hub)
+
+add_executable(test_winapi_telemetry
+    integration/test_winapi_telemetry.cpp
+)
+
+target_include_directories(test_winapi_telemetry
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_winapi_telemetry
+    PRIVATE
+        lcc::platform_win32
+        lcc::dashboard
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_winapi_telemetry)
+
+gtest_discover_tests(test_winapi_telemetry)
+
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Svg Test QuickTest)
 
 add_executable(test_single_instance
