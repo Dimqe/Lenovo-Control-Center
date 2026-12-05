@@ -22,7 +22,7 @@
 | `LCC-011` | `DashboardViewModel`, KPI картки та Dashboard сторінка | Phase 3 | Carbon High | Середня / Низький | `LCC-005`, `LCC-010` | `DONE (174/174 Debug, 175/175 Release, 175/175 CI /WX; 0 warnings; qmllint 0 warnings on KpiMetricCard & DashboardPage; FORBIDDEN_DLLS=NONE; Release --smoke-exit code 0; 5/5 test_dashboard_vm)` |
 | `LCC-012` | SMBIOS Type 17, Storage/NVMe та сервіс інвентаризації | Phase 4 | Neon High | Висока / Середній | `LCC-009`, `RS-03` *(UNVERIFIED)*, `RS-06` *(UNVERIFIED)* | `PARTIAL (BLOCKED BY RS-03, RS-06 — 180/180 Debug, 181/181 Release, 181/181 CI /WX; 0 warnings; 6/6 test_smbios_parser; SMBIOS/CPU/HardwareInventoryService + базові томи готові; SMART IOCTL і Lenovo WMI відкладено)` |
 | `LCC-013` | `HardwareViewModel`, вкладки обладнання та експорт звіту | Phase 4 | Carbon High | Середня / Низький | `LCC-005`, `LCC-012` | `DONE (185/185 Debug, 186/186 Release, 186/186 CI /WX; 0 warnings; qmllint 0 warnings on HardwarePage.qml; 4/4 test_hardware_vm + 2/2 tst_hardware_page; Release --smoke-exit code 0; SMART/Lenovo WMI чесно показують Unavailable до RS-03/RS-06)` |
-| `LCC-014` | Опційний Windows Service `LegionSensorBridge` (MPL-2.0) | Phase 4 | Neon High | Висока / Високий | `LCC-007`, `LCC-012`, `RS-01` | `TODO` |
+| `LCC-014` | Опційний Windows Service `LegionSensorBridge` (MPL-2.0) | Phase 4 | Neon High | Висока / Високий | `LCC-007`, `LCC-012`, `RS-01` *(UNVERIFIED)* | `PARTIAL (BLOCKED BY RS-01 — 191/191 Debug, 192/192 Release, 192/192 CI /WX; 0 warnings; qmllint 0 warnings; 6/6 test_sensor_bridge_provider; Opt-In заблоковано до RS-01; .NET 8 SDK не встановлено локально)` |
 | `LCC-015` | `ProcessSnapshotService`, `WinVerifyTrust` кеш та `ProtectedGuard` | Phase 5 | Neon High | Висока / Середній | `LCC-007`, `LCC-009` | `TODO` |
 | `LCC-016` | Віртуалізована `ProcessTableModel`, інспектор та UI сторінка | Phase 5 | Carbon High | Середня / Низький | `LCC-005`, `LCC-015` | `TODO` |
 | `LCC-017` | Startup Manager (`HKCU`/`HKLM`, `StartupApproved`, Tasks) + UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008` | `TODO` |
@@ -284,7 +284,13 @@
   2. Реалізувати `SensorBridgeServiceHandler` у `legion-helper.exe` (встановлення/видалення/запуск сервісу з `SERVICE_START` DACL без потреби постійного UAC) із обов'язковою перевіркою безпеки.
   3. Реалізувати C++ `SensorBridgeProvider` з таймаутом/ізоляцією та Opt-In діалогом попереджень (HVCI, античіт, MPL-2.0 notice).
 - **Критерії приймання:** При вимкненій опції сервіс відсутній у системі; падіння сервісу переводить лише його сенсори в `Unavailable`/`Stale`.
-- **Тести:** `test_sensor_bridge_provider.cpp`.
+- **Тести:** `tests/unit/test_sensor_bridge_provider.cpp` (6 тестів: відсутній Bridge, парсинг валідних/`Unavailable`/`ReadError` сенсорів без вигаданих нулів, відхилення `> 256 KiB` і битого JSON, timeout + падіння + відновлення, `stop_token`, `SensorBridgeServiceHandler` з жорстким блокуванням `install`/`start` через `RS-01`).
+- **Статус реалізації (`PARTIAL — BLOCKED BY RS-01`):**
+  - **Реалізовано:** `src/platform/win32/SensorBridgeProvider.*` (read-only Named Pipe IPC `\\.\pipe\LegionSensorBridge_v1`, 256 KiB ліміт, timeout), `src/helper/handlers/SensorBridgeServiceHandler.*` (типізований allowlist із заблокованими `Install`/`Start` до `RS-01`), ізольований .NET 8 каркас `services/sensor-bridge/{LegionSensorBridge.csproj,Program.cs,SensorBridgeWorker.cs,MPL-2.0-NOTICE.md}`, попередження Opt-In та заблокована кнопка у `HardwarePage.qml` (`qmllint` — `0` попереджень).
+  - **Збірка та CTest (C++20 / Qt 6):** `windows-msvc-debug` — `191/191`, `windows-msvc-release` — `192/192`, `windows-msvc-ci` (`/WX`) — `192/192`; `0` попереджень компілятора.
+  - **Заблоковано та відкладено (не позначено `DONE`):**
+    1. **`RS-01` (`UNVERIFIED`, звіт `docs/research/RS-01-driver-compatibility.md`):** `WinRing0` — **`VERIFIED INCOMPATIBLE`** (`CVE-2020-14979`, Defender/HVCI/античіти); `PawnIO` — **`UNVERIFIED`** (підтверджене блокування FACEIT AC, `GPL-2.0-or-later`, неперевірена робота Win11 HVCI на цільовому залізі). Opt-In `install`/`start` для `LegionSensorBridge` залишено жорстко заблокованим у UI та Helper.
+    2. **`.NET 8 LTS SDK`:** `dotnet` відсутній у локальному середовищі, тому `services/sensor-bridge/LegionSensorBridge.csproj` не компілювався і не запускався як живий Windows Service.
 
 ---
 

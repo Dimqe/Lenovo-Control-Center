@@ -53,7 +53,7 @@ flowchart TD
 | `RS-04` | Ліцензія `nvml.h` vs мінімальні власні ABI-оголошення + доступність метрик NVML (зокрема Hotspot) | `LCC-010` (`UNVERIFIED`) |
 | `RS-03` | Права Win11 для `IOCTL_STORAGE_QUERY_PROPERTY` (NVMe/SATA SMART температури під `asInvoker`) | `LCC-012` (`UNVERIFIED`) |
 | `RS-06` | Read-only схема Lenovo WMI (`LENOVO_GAMEZONE_DATA`) та безпека на не-Lenovo ПК | `LCC-012` (`UNVERIFIED`) |
-| `RS-01` | Драйвер ядра LibreHardwareMonitor (`PawnIO` vs `WinRing0`), сумісність з Win11 HVCI, Defender, античітами та ліцензійні деталі | `LCC-014` (`UNVERIFIED`) |
+| `RS-01` | Драйвер ядра LibreHardwareMonitor (`PawnIO` vs `WinRing0`), сумісність з Win11 HVCI, Defender, античітами та ліцензійні деталі | `LCC-014` — **`UNVERIFIED`** (`PARTIAL (BLOCKED BY RS-01)`): `WinRing0` = **`VERIFIED INCOMPATIBLE`** (`CVE-2020-14979`, Defender/HVCI/античіти), `PawnIO` = **`UNVERIFIED`** (конфлікт FACEIT AC, GPL-2.0-or-later, потребує тесту Win11 HVCI); Opt-In `install`/`start` заблоковано (`docs/research/RS-01-driver-compatibility.md`) |
 | `RS-09` | Зміна дефолтного аудіопристрою Windows 11 (`IPolicyConfig` vs обмеження v1.0 документованим WASAPI volume/mute) | `LCC-023`, `LCC-025` (`UNVERIFIED`) |
 | `RS-02` | Інтеграція Intel PresentMon (`PresentMonAPI2`) у CMake та робота без UAC (`Performance Log Users`) | `LCC-026` (`UNVERIFIED`) |
 | `RS-07` | Комерційне ліцензування HWiNFO Shared Memory / Everything SDK | Post-v1.0 (`UNVERIFIED`) |
