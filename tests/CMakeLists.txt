@@ -720,3 +720,26 @@ add_test(
     NAME tst_hardware_page
     COMMAND tst_hardware_page -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_hardware_page.qml"
 )
+
+add_executable(test_sensor_bridge_provider
+    unit/test_sensor_bridge_provider.cpp
+)
+
+target_include_directories(test_sensor_bridge_provider
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_sensor_bridge_provider
+    PRIVATE
+        lcc::platform_win32
+        lcc::helper_lib
+        lcc::ipc
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_sensor_bridge_provider)
+
+gtest_discover_tests(test_sensor_bridge_provider)

@@ -1,6 +1,10 @@
+find_package(nlohmann_json CONFIG REQUIRED)
+
 add_library(lcc_helper_lib STATIC
     HelperServer.hpp
     HelperServer.cpp
+    handlers/SensorBridgeServiceHandler.hpp
+    handlers/SensorBridgeServiceHandler.cpp
 )
 
 add_library(lcc::helper_lib ALIAS lcc_helper_lib)
@@ -15,6 +19,7 @@ target_link_libraries(lcc_helper_lib
         lcc::ipc
         lcc::core
     PRIVATE
+        nlohmann_json::nlohmann_json
         advapi32
 )
 

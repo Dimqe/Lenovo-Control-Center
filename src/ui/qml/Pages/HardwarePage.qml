@@ -598,12 +598,12 @@ ColumnLayout {
         }
     }
 
-    // Tab 5: Fans & Extended Sensors (Opt-In Tier 1 Bridge explanation)
+    // Tab 5: Fans & Extended Sensors (Opt-In Tier 1 Bridge explanation & RS-01 lock)
     LccCard {
         visible: root.currentTab === 5 && root.pageState === "available"
         Layout.fillWidth: true
         title: "Fans & Extended Motherboard Sensors"
-        subtitle: "Tier 1 Optional Windows Service (LegionSensorBridge — LCC-014)"
+        subtitle: "Source: SensorBridge (Tier 1 Optional Windows Service — MPL-2.0)"
 
         ColumnLayout {
             width: parent.width
@@ -627,15 +627,38 @@ ColumnLayout {
                 }
             }
 
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Theme.hairlineWidth
+                color: Theme.borderSubtle
+            }
+
             Text {
                 Layout.fillWidth: true
-                text: "CPU package/core temperatures, VRM voltages, and chassis fan RPM sensors require an optional kernel-driver sensor bridge (LegionSensorBridge, scheduled for LCC-014 after RS-01). Standard-user GPU and CPU utilization telemetry remains active on the Dashboard without elevated privileges."
+                text: "Opt-In Kernel Driver Warning (RS-01): Enabling LegionSensorBridge (LibreHardwareMonitorLib, MPL-2.0) requires a kernel-mode hardware driver (PawnIO/WinRing0) which may trigger Windows 11 HVCI (Memory Integrity), Windows Defender, or kernel-level anti-cheat conflicts. Installation and service activation are strictly locked until Research Spike RS-01 verifies a safe driver configuration."
                 color: Theme.textSecondary
                 font.family: Theme.fontUi
                 font.pixelSize: Theme.typeCaption
                 lineHeightMode: Text.FixedHeight
                 lineHeight: Theme.typeCaptionLineHeight
                 wrapMode: Text.WordWrap
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.space3
+
+                LccButton {
+                    text: "Enable Sensor Bridge (Locked by RS-01)"
+                    size: "sm"
+                    variant: "secondary"
+                    enabled: false
+                }
+
+                LccBadge {
+                    text: "RS-01 Unverified"
+                    variant: "warn"
+                }
             }
         }
     }

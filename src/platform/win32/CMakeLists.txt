@@ -1,4 +1,5 @@
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Quick)
+find_package(nlohmann_json CONFIG REQUIRED)
 
 add_library(lcc_platform_win32 STATIC
     DwmTitlebar.hpp
@@ -17,6 +18,8 @@ add_library(lcc_platform_win32 STATIC
     StorageInfoProvider.cpp
     LenovoWmiReader.hpp
     LenovoWmiReader.cpp
+    SensorBridgeProvider.hpp
+    SensorBridgeProvider.cpp
 )
 
 add_library(lcc::platform_win32 ALIAS lcc_platform_win32)
@@ -38,6 +41,7 @@ target_link_libraries(lcc_platform_win32
         Qt6::Gui
         Qt6::Quick
     PRIVATE
+        nlohmann_json::nlohmann_json
         dwmapi
         dxgi
         pdh
