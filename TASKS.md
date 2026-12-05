@@ -20,7 +20,7 @@
 | `LCC-009` | `TelemetryHub`, ізоляція провайдерів, PDH CPU/GPU/Net/DXGI | Phase 3 | Neon High | Висока / Середній | `LCC-001`, `LCC-002` | `DONE (157/157 Debug, 158/158 Release & CI /WX; 0 warnings; 16/16 LCC-009 tests: TelemetryHub 13/13 incl. 600-sample RingBuffer, profile wake-up, watchdog/circuit breaker non-overlap, detached-restart non-overlap, Stale across all 5 profiles, <50ms stop & post-destroy safety, repeated start/stop, callback self-unsubscribe safety; WinApiTelemetryProvider 3/3 PDH English CPU/GPU/Net/Disk + DXGI 1.4 + Power/NtPower)` |
 | `LCC-010` | Динамічний `NvmlGpuProvider` та графіки `QSGGeometryNode` | Phase 3 | Neon High | Висока / Середній | `LCC-003`, `LCC-009`, `RS-04` *(VERIFIED)* | `DONE (169/169 Debug, 170/170 Release, 170/170 CI /WX; 0 warnings; FORBIDDEN_DLLS=NONE; Release smoke OK; 11/11 test_nvml_provider incl. live RTX 4060 Laptop probe + 6/6 tst_charts QuickTest on D3D11 RHI)` |
 | `LCC-011` | `DashboardViewModel`, KPI картки та Dashboard сторінка | Phase 3 | Carbon High | Середня / Низький | `LCC-005`, `LCC-010` | `DONE (174/174 Debug, 175/175 Release, 175/175 CI /WX; 0 warnings; qmllint 0 warnings on KpiMetricCard & DashboardPage; FORBIDDEN_DLLS=NONE; Release --smoke-exit code 0; 5/5 test_dashboard_vm)` |
-| `LCC-012` | SMBIOS Type 17, Storage/NVMe та сервіс інвентаризації | Phase 4 | Neon High | Висока / Середній | `LCC-009`, `RS-03`, `RS-06` | `TODO` |
+| `LCC-012` | SMBIOS Type 17, Storage/NVMe та сервіс інвентаризації | Phase 4 | Neon High | Висока / Середній | `LCC-009`, `RS-03` *(UNVERIFIED)*, `RS-06` *(UNVERIFIED)* | `PARTIAL (BLOCKED BY RS-03, RS-06 — 180/180 Debug, 181/181 Release, 181/181 CI /WX; 0 warnings; 6/6 test_smbios_parser; SMBIOS/CPU/HardwareInventoryService + базові томи готові; SMART IOCTL і Lenovo WMI відкладено)` |
 | `LCC-013` | `HardwareViewModel`, вкладки обладнання та експорт звіту | Phase 4 | Carbon High | Середня / Низький | `LCC-005`, `LCC-012` | `TODO` |
 | `LCC-014` | Опційний Windows Service `LegionSensorBridge` (MPL-2.0) | Phase 4 | Neon High | Висока / Високий | `LCC-007`, `LCC-012`, `RS-01` | `TODO` |
 | `LCC-015` | `ProcessSnapshotService`, `WinVerifyTrust` кеш та `ProtectedGuard` | Phase 5 | Neon High | Висока / Середній | `LCC-007`, `LCC-009` | `TODO` |
@@ -246,7 +246,13 @@
   3. `StorageInfoProvider` (`IOCTL_STORAGE_QUERY_PROPERTY` строго в рамках `RS-03`).
   4. `HardwareInventoryService` + експорт JSON/Markdown (з опцією маскування серійних номерів).
 - **Критерії приймання:** Жодного out-of-bounds на пошкоджених SMBIOS фікстурах; працює під `asInvoker`.
-- **Тести:** `test_smbios_parser.cpp`.
+- **Тести:** `tests/unit/test_smbios_parser.cpp` (6 тестів: валідний DDR5 + LPDDR5X unknown/0xFFFF/0mV, пошкоджені/обрізані SMBIOS буфери, live SMBIOS + CPU topology під `asInvoker`, `StorageInfoProvider` AccessDenied + `RS-03` deferred, `LenovoWmiReader` non-Lenovo/Lenovo + `RS-06` deferred, `HardwareInventoryService` JSON/Markdown експорт із маскуванням серійників).
+- **Статус реалізації (`PARTIAL — BLOCKED BY RS-03, RS-06`):**
+  - **Реалізована незалежна частина:** `src/modules/hardware/{CMakeLists.txt,HardwareTypes.hpp,HardwareInventoryService.*}`, `src/platform/win32/{SmbiosReader.*,CpuTopologyReader.*,StorageInfoProvider.*,LenovoWmiReader.*}`.
+  - **Збірка та CTest:** `windows-msvc-debug` — `180/180`, `windows-msvc-release` — `181/181`, `windows-msvc-ci` (`/WX`) — `181/181`; `0` попереджень компілятора.
+  - **Заблоковано та відкладено (не позначено `DONE`):**
+    1. **NVMe/SATA SMART і температури (`IOCTL_STORAGE_QUERY_PROPERTY`)** — заблоковано незавершеним `RS-03` (`UNVERIFIED` у `DEPENDENCIES.md`). `StorageInfoProvider` реалізує лише базову інвентаризацію логічних томів під `asInvoker` і чесно повертає `smartAvailability = Unavailable`.
+    2. **Read-only Lenovo WMI (`root\WMI`, `LENOVO_GAMEZONE_DATA`)** — заблоковано незавершеним `RS-06` (`UNVERIFIED` у `DEPENDENCIES.md`). `LenovoWmiReader` чесно повертає `Unavailable` (на не-Lenovo без помилок; на Lenovo — відкладено до `RS-06`).
 
 ### `LCC-013` — `HardwareViewModel`, вкладки обладнання та експорт діагностики
 - **Фаза:** Phase 4 | **Модель:** `Carbon High`

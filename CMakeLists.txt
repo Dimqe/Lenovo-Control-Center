@@ -46,6 +46,7 @@ endif()
 
 add_subdirectory(src/core)
 add_subdirectory(src/ipc)
+add_subdirectory(src/modules/hardware)
 add_subdirectory(src/platform/win32)
 add_subdirectory(src/modules/dashboard)
 add_subdirectory(src/ui)

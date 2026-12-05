@@ -610,3 +610,25 @@ add_custom_command(TARGET test_dashboard_vm POST_BUILD
 )
 
 gtest_discover_tests(test_dashboard_vm)
+
+add_executable(test_smbios_parser
+    unit/test_smbios_parser.cpp
+)
+
+target_include_directories(test_smbios_parser
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_smbios_parser
+    PRIVATE
+        lcc::platform_win32
+        lcc::hardware
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_smbios_parser)
+
+gtest_discover_tests(test_smbios_parser)

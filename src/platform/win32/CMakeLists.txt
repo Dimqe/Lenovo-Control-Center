@@ -9,6 +9,14 @@ add_library(lcc_platform_win32 STATIC
     WinApiTelemetryProvider.cpp
     NvmlGpuProvider.hpp
     NvmlGpuProvider.cpp
+    SmbiosReader.hpp
+    SmbiosReader.cpp
+    CpuTopologyReader.hpp
+    CpuTopologyReader.cpp
+    StorageInfoProvider.hpp
+    StorageInfoProvider.cpp
+    LenovoWmiReader.hpp
+    LenovoWmiReader.cpp
 )
 
 add_library(lcc::platform_win32 ALIAS lcc_platform_win32)
@@ -25,6 +33,7 @@ target_include_directories(lcc_platform_win32
 target_link_libraries(lcc_platform_win32
     PUBLIC
         lcc::core
+        lcc::hardware
         Qt6::Core
         Qt6::Gui
         Qt6::Quick
