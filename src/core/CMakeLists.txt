@@ -1,6 +1,7 @@
 find_package(spdlog CONFIG REQUIRED)
 find_package(fmt CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
+find_package(unofficial-sqlite3 CONFIG REQUIRED)
 
 add_library(lcc_core STATIC
     include/lcc/contracts/AuditTypes.hpp
@@ -24,10 +25,16 @@ add_library(lcc_core STATIC
     include/lcc/contracts/Result.hpp
     include/lcc/contracts/TelemetryTypes.hpp
     include/lcc/services/ConfigManager.hpp
+    include/lcc/services/Database.hpp
+    include/lcc/services/EventBus.hpp
     include/lcc/services/Logger.hpp
     include/lcc/services/RingBuffer.hpp
+    include/lcc/services/SqliteAuditRepository.hpp
     src/ConfigManager.cpp
+    src/Database.cpp
+    src/EventBus.cpp
     src/Logger.cpp
+    src/SqliteAuditRepository.cpp
 )
 
 add_library(lcc::core ALIAS lcc_core)
@@ -42,6 +49,8 @@ target_link_libraries(lcc_core
         spdlog::spdlog
         fmt::fmt
         nlohmann_json::nlohmann_json
+    PRIVATE
+        unofficial::sqlite3::sqlite3
 )
 
 lcc_apply_compiler_options(lcc_core)
