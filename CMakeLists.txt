@@ -34,6 +34,9 @@ if(LCC_VERIFY_QT6)
 endif()
 
 add_subdirectory(src/core)
+add_subdirectory(src/platform/win32)
+add_subdirectory(src/ui)
+add_subdirectory(src/app)
 
 if(LCC_BUILD_TESTS AND BUILD_TESTING)
     add_subdirectory(tests)

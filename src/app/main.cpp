@@ -1,0 +1,154 @@
+#include "AppController.hpp"
+#include "SingleInstanceGuard.hpp"
+
+#include "lcc/services/Logger.hpp"
+
+#include <QCommandLineOption>
+#include <QCommandLineParser>
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QQuickStyle>
+#include <QQuickWindow>
+#include <QSGRendererInterface>
+#include <QTimer>
+
+#include <chrono>
+
+int main(int argc, char* argv[]) {
+    const auto startupBegin = std::chrono::steady_clock::now();
+
+    // Must be configured prior to QGuiApplication construction (DESIGN_SYSTEM.md §4, TASKS.md LCC-003).
+    QGuiApplication::setHighDpiScaleFactorRoundingPolicy(
+        Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Direct3D11);
+    QQuickStyle::setStyle(QStringLiteral("Basic"));
+
+    QGuiApplication app(argc, argv);
+    app.setApplicationName(QStringLiteral("Legion Control Center"));
+    app.setOrganizationName(QStringLiteral("LegionControlCenter"));
+    app.setApplicationVersion(QStringLiteral("0.1.0"));
+
+    QCommandLineParser parser;
+    const QCommandLineOption smokeExitOption(
+        QStringLiteral("smoke-exit"),
+        QStringLiteral("Render first D3D11 frame, log cold-start metrics, and exit cleanly (automated verification)."));
+    const QCommandLineOption startMinimizedOption(
+        QStringLiteral("minimized"),
+        QStringLiteral("Start hidden in the system tray."));
+    parser.addOption(smokeExitOption);
+    parser.addOption(startMinimizedOption);
+    parser.process(app);
+
+    const bool smokeExit = parser.isSet(smokeExitOption);
+    const bool cliMinimized = parser.isSet(startMinimizedOption);
+
+    (void)lcc::Logger::init();
+
+    lcc::platform::win32::SingleInstanceGuard singleInstance;
+    auto instanceRes = singleInstance.acquire();
+    if (!instanceRes.hasValue()) {
+        if (auto log = lcc::Logger::get()) {
+            log->error("SingleInstanceGuard::acquire failed: {}", instanceRes.error().message);
+        }
+        lcc::Logger::shutdown();
+        return 1;
+    }
+
+    if (!instanceRes.value()) {
+        if (auto log = lcc::Logger::get()) {
+            log->info("Secondary legion-ui instance detected; activating existing window and exiting");
+        }
+        (void)singleInstance.notifyExistingInstance();
+        lcc::Logger::shutdown();
+        return 0;
+    }
+
+    lcc::app::AppController controller;
+    if (auto initRes = controller.initializeCoreServices(); !initRes.hasValue()) {
+        if (auto log = lcc::Logger::get()) {
+            log->critical("Core service initialization failed: {} ({})",
+                initRes.error().message, initRes.error().context);
+        }
+        controller.shutdown();
+        lcc::Logger::shutdown();
+        return 1;
+    }
+
+    app.setQuitOnLastWindowClosed(smokeExit);
+
+    QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty(QStringLiteral("appController"), &controller);
+    engine.rootContext()->setContextProperty(QStringLiteral("dwmTitlebar"), controller.dwmTitlebar());
+
+    QQuickWindow* mainWindow = nullptr;
+    QObject::connect(
+        &engine,
+        &QQmlApplicationEngine::objectCreationFailed,
+        &app,
+        []() { QCoreApplication::exit(1); },
+        Qt::QueuedConnection);
+
+    engine.loadFromModule(QStringLiteral("LegionControlCenter.Shell"), QStringLiteral("MainWindow"));
+    if (engine.rootObjects().isEmpty()) {
+        if (auto log = lcc::Logger::get()) {
+            log->critical("Failed to load QML module LegionControlCenter.Shell/MainWindow");
+        }
+        controller.shutdown();
+        lcc::Logger::shutdown();
+        return 1;
+    }
+
+    mainWindow = qobject_cast<QQuickWindow*>(engine.rootObjects().constFirst());
+    if (!mainWindow) {
+        if (auto log = lcc::Logger::get()) {
+            log->critical("Root QML object is not a QQuickWindow");
+        }
+        controller.shutdown();
+        lcc::Logger::shutdown();
+        return 1;
+    }
+
+    controller.attachWindow(mainWindow, &singleInstance, !smokeExit);
+
+    bool firstFrameLogged = false;
+    QObject::connect(mainWindow, &QQuickWindow::frameSwapped, mainWindow, [&]() {
+        if (firstFrameLogged) {
+            return;
+        }
+        firstFrameLogged = true;
+        const auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - startupBegin).count();
+        const auto api = mainWindow->rendererInterface()
+            ? mainWindow->rendererInterface()->graphicsApi()
+            : QSGRendererInterface::Unknown;
+
+        if (auto log = lcc::Logger::get()) {
+            log->info(
+                "First frame rendered in {} ms (rhi_api={}, dpr={:.2f}, size={}x{})",
+                elapsedMs,
+                static_cast<int>(api),
+                mainWindow->devicePixelRatio(),
+                mainWindow->width(),
+                mainWindow->height());
+        }
+
+        if (smokeExit) {
+            QTimer::singleShot(0, &app, [&]() { controller.requestExit(); });
+        }
+    });
+
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, &controller, [&]() {
+        controller.shutdown();
+    });
+
+    const bool startHidden = !smokeExit && (cliMinimized || controller.configManager()->config().startMinimized);
+    if (!startHidden) {
+        mainWindow->show();
+    }
+
+    const int exitCode = app.exec();
+    controller.shutdown();
+    lcc::Logger::shutdown();
+    return exitCode;
+}

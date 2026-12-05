@@ -11,7 +11,7 @@
 |---|---|---|---|---|---|---|
 | `LCC-001` | CMake/vcpkg скелет, `lcc_core` та базові контракти (`Frozen`) | Phase 0 | Neon High | Середня / Низький | — *(спайк `RS-08` `VERIFIED`)* | `DONE (Frozen at b0778e1; 16/16 Debug, 17/17 Release & CI /WX)` |
 | `LCC-002` | SQLite шар, `AuditLogRepository` та `EventBus` | Phase 0 | Carbon High | Середня / Низький | `LCC-001` | `DONE (69/69 Debug, 70/70 Release & CI /WX)` |
-| `LCC-003` | Qt 6 Quick bootstrap, DWM Titlebar та System Tray | Phase 1 | Neon High | Висока / Середній | `LCC-001`, `RS-05` | `TODO` |
+| `LCC-003` | Qt 6 Quick bootstrap, DWM Titlebar та System Tray | Phase 1 | Neon High | Висока / Середній | `LCC-001`, `RS-05` *(VERIFIED)* | `IN_PROGRESS (Ready for Review — 77/77 Debug, 78/78 Release & CI /WX; 430 ms cold start; manual 150% & Snap flyout QA deferred to LCC-005)` |
 | `LCC-004` | `Theme.qml`, `LccSvgIconProvider`, шрифти та базові `Lcc*` | Phase 1 | Carbon High | Середня / Низький | `LCC-003` | `TODO` |
 | `LCC-005` | Складні UI-компоненти (`LccDataTable`, `LccConfirmDialog`, Shell) | Phase 1 | Carbon High | Середня / Середній | `LCC-004` | `TODO` |
 | `LCC-006` | Named Pipe IPC (zero-argv-secret), DACL та allowlist | Phase 2 | Neon High | Висока / Високий | `LCC-001` | `TODO` |
@@ -86,7 +86,7 @@
 - **Складність / Ризик:** Висока / Середній
 - **Залежності:** `LCC-001`, **`RS-05`**
 - **Мета:** Запустити `legion-ui.exe` (`asInvoker`, RHI Direct3D 11, `PassThrough` DPI), нативний Win11 titlebar, системний трей (`Shell_NotifyIconW`) та реакцію на `WM_SETTINGCHANGE` (`SPI_GETCLIENTAREAANIMATION`).
-- **Дозволені файли:** `src/app/main.cpp`, `src/app/AppController.*`, `src/app/TrayController.*`, `src/app/CMakeLists.txt`, `src/app/app.manifest` (`asInvoker` + `PerMonitorV2`), `src/platform/win32/DwmTitlebar.*`, `src/platform/win32/SingleInstanceGuard.*`, `src/ui/qml/Shell/MainWindow.qml`, `src/ui/CMakeLists.txt`.
+- **Дозволені файли:** `CMakeLists.txt` (додавання піддиректорій), `src/app/main.cpp`, `src/app/AppController.*`, `src/app/TrayController.*`, `src/app/CMakeLists.txt`, `src/app/app.manifest` (`asInvoker` + `PerMonitorV2`), `src/platform/win32/CMakeLists.txt`, `src/platform/win32/DwmTitlebar.*`, `src/platform/win32/SingleInstanceGuard.*`, `src/ui/qml/Shell/MainWindow.qml`, `src/ui/CMakeLists.txt`, `tests/CMakeLists.txt`, `tests/unit/test_single_instance.cpp`, `docs/RS-05-FRAMELESS-WINDOW-RESEARCH.md`.
 - **Заморожені інтерфейси (Do Not Modify):** `src/core/include/lcc/contracts/*.hpp`.
 - **Підзадачі:**
   1. Налаштувати `app.manifest` (`asInvoker`, `PerMonitorV2`) та `QGuiApplication::setHighDpiScaleFactorRoundingPolicy(PassThrough)`.

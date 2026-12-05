@@ -1,0 +1,33 @@
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Quick)
+
+add_library(lcc_platform_win32 STATIC
+    DwmTitlebar.hpp
+    DwmTitlebar.cpp
+    SingleInstanceGuard.hpp
+    SingleInstanceGuard.cpp
+)
+
+add_library(lcc::platform_win32 ALIAS lcc_platform_win32)
+
+set_target_properties(lcc_platform_win32 PROPERTIES
+    AUTOMOC ON
+)
+
+target_include_directories(lcc_platform_win32
+    PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(lcc_platform_win32
+    PUBLIC
+        lcc::core
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Quick
+    PRIVATE
+        dwmapi
+        user32
+        shell32
+)
+
+lcc_apply_compiler_options(lcc_platform_win32)

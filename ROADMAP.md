@@ -49,7 +49,7 @@ flowchart TD
 | ID | Тема дослідження `[Потребує верифікації]` | Блокує завдання / Статус |
 |---|---|---|
 | `RS-08` | Фіксація `vcpkg.json` `builtin-baseline` (`9eec002df1cd109f8f104cd966a763daf9751489`, `2026.10.16`), точних версій пакетів (`spdlog 1.17.0#1`, `fmt 12.2.0#1`, `nlohmann-json 3.12.0#2`, `sqlite3 3.53.4#2`, `gtest 1.18.0`), **`Qt 6.12.1 LTS`** та toolchain MSVC v143 | `LCC-001` — **`VERIFIED (DONE)`** *(дослідницьке блокування знято; локальний toolchain встановлено й перевірено Qt Widgets smoke-тестом: VS Community 2026, MSVC v143 `19.44.35230`, CMake `3.31.12`, Ninja `1.13.2`, Git `2.46.1.windows.1`, `vcpkg` у `C:\dev\vcpkg`, Qt `6.12.1` у `C:\Qt\6.12.1\msvc2022_64`; `vcpkg` manifest і QML/Quick/`QuickTest` перевіряються в `LCC-001` / `LCC-003`)* |
-| `RS-05` | `QWindowKit` vs власний `QAbstractNativeEventFilter` для Win11 Snap Layouts на Qt 6.12 RHI D3D11 та Multi-DPI (`100%`/`125%`/`150%`, `2560×1440`) | `LCC-003` (`UNVERIFIED`) |
+| `RS-05` | `QWindowKit` vs власний `QAbstractNativeEventFilter` для Win11 Snap Layouts на Qt 6.12 RHI D3D11 та Multi-DPI (`100%`/`125%`/`150%`, `2560×1440`) | `LCC-003` — **`VERIFIED (DECIDED)`** *(обрано власний `DwmTitlebar` `QAbstractNativeEventFilter` без Qt Private API; прототип на Qt 6.12.1 D3D11 + 2 моніторах `100%`/`175%` задокументовано в `docs/RS-05-FRAMELESS-WINDOW-RESEARCH.md`)* |
 | `RS-04` | Ліцензія `nvml.h` vs мінімальні власні ABI-оголошення + доступність метрик NVML (зокрема Hotspot) | `LCC-010` (`UNVERIFIED`) |
 | `RS-03` | Права Win11 для `IOCTL_STORAGE_QUERY_PROPERTY` (NVMe/SATA SMART температури під `asInvoker`) | `LCC-012` (`UNVERIFIED`) |
 | `RS-06` | Read-only схема Lenovo WMI (`LENOVO_GAMEZONE_DATA`) та безпека на не-Lenovo ПК | `LCC-012` (`UNVERIFIED`) |
