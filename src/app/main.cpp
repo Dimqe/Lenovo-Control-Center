@@ -1,9 +1,13 @@
 #include "AppController.hpp"
 #include "AuditViewModel.hpp"
 #include "ConfirmDialogBridge.hpp"
+#include "DashboardViewModel.hpp"
 #include "LccSvgIconProvider.hpp"
 #include "NavigationController.hpp"
+#include "NvmlGpuProvider.hpp"
 #include "SingleInstanceGuard.hpp"
+#include "TelemetryHub.hpp"
+#include "WinApiTelemetryProvider.hpp"
 
 #include "lcc/services/Logger.hpp"
 #include "lcc/services/RollbackEngine.hpp"
@@ -118,8 +122,41 @@ int main(int argc, char* argv[]) {
         eventBusAlias,
         &confirmDialogBridge);
 
+    auto telemetryHub = std::make_shared<lcc::TelemetryHub>();
+    auto winApiProvider = std::make_shared<lcc::WinApiTelemetryProvider>();
+    auto nvmlProvider = std::make_shared<lcc::NvmlGpuProvider>();
+    telemetryHub->registerProvider(winApiProvider);
+    telemetryHub->registerProvider(nvmlProvider);
+    (void)telemetryHub->start();
+
+    QString gpuName;
+    QString gpuDriverVersion;
+    const auto nvmlDevs = nvmlProvider->devices();
+    if (!nvmlDevs.empty()) {
+        gpuName = QString::fromUtf8(nvmlDevs.front().name);
+        gpuDriverVersion = QString::fromUtf8(nvmlDevs.front().driverVersion);
+    }
+    auto dashboardViewModel = std::make_unique<lcc::app::DashboardViewModel>(
+        telemetryHub,
+        gpuName,
+        gpuDriverVersion,
+        nvmlProvider->isAvailable());
+
     const auto teardownAppViewModels = [&]() {
         confirmDialogBridge.cancelActive();
+        if (dashboardViewModel) {
+            dashboardViewModel->shutdown();
+            dashboardViewModel.reset();
+        }
+        if (telemetryHub) {
+            telemetryHub->stop();
+            telemetryHub.reset();
+        }
+        if (nvmlProvider) {
+            nvmlProvider->shutdown();
+            nvmlProvider.reset();
+        }
+        winApiProvider.reset();
         auditViewModel.reset();
         rollbackEngine.reset();
     };
@@ -131,6 +168,7 @@ int main(int argc, char* argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("navigationController"), &navigationController);
     engine.rootContext()->setContextProperty(QStringLiteral("confirmDialogBridge"), &confirmDialogBridge);
     engine.rootContext()->setContextProperty(QStringLiteral("auditViewModel"), auditViewModel.get());
+    engine.rootContext()->setContextProperty(QStringLiteral("dashboardViewModel"), dashboardViewModel.get());
 
     QQuickWindow* mainWindow = nullptr;
     QObject::connect(

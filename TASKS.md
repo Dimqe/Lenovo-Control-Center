@@ -19,7 +19,7 @@
 | `LCC-008` | Audit Log & Rollback UI (`RollbackConflict`) + IPC тести | Phase 2 | Carbon High | Середня / Середній | `LCC-005`, `LCC-007` | `DONE (141/141 Debug, 142/142 Release & CI /WX; 0 warnings; tst_audit_page 5/5 QuickTest scenarios: module/status/search filters incl. partial_success & system_reboot, Diff drawer, reversible && !rolledBack gate, ConfirmDialogBridge & RollbackConflict -> OverwriteConfirmed)` |
 | `LCC-009` | `TelemetryHub`, ізоляція провайдерів, PDH CPU/GPU/Net/DXGI | Phase 3 | Neon High | Висока / Середній | `LCC-001`, `LCC-002` | `DONE (157/157 Debug, 158/158 Release & CI /WX; 0 warnings; 16/16 LCC-009 tests: TelemetryHub 13/13 incl. 600-sample RingBuffer, profile wake-up, watchdog/circuit breaker non-overlap, detached-restart non-overlap, Stale across all 5 profiles, <50ms stop & post-destroy safety, repeated start/stop, callback self-unsubscribe safety; WinApiTelemetryProvider 3/3 PDH English CPU/GPU/Net/Disk + DXGI 1.4 + Power/NtPower)` |
 | `LCC-010` | Динамічний `NvmlGpuProvider` та графіки `QSGGeometryNode` | Phase 3 | Neon High | Висока / Середній | `LCC-003`, `LCC-009`, `RS-04` *(VERIFIED)* | `DONE (169/169 Debug, 170/170 Release, 170/170 CI /WX; 0 warnings; FORBIDDEN_DLLS=NONE; Release smoke OK; 11/11 test_nvml_provider incl. live RTX 4060 Laptop probe + 6/6 tst_charts QuickTest on D3D11 RHI)` |
-| `LCC-011` | `DashboardViewModel`, KPI картки та Dashboard сторінка | Phase 3 | Carbon High | Середня / Низький | `LCC-005`, `LCC-010` | `TODO` |
+| `LCC-011` | `DashboardViewModel`, KPI картки та Dashboard сторінка | Phase 3 | Carbon High | Середня / Низький | `LCC-005`, `LCC-010` | `DONE (174/174 Debug, 175/175 Release, 175/175 CI /WX; 0 warnings; qmllint 0 warnings on KpiMetricCard & DashboardPage; FORBIDDEN_DLLS=NONE; Release --smoke-exit code 0; 5/5 test_dashboard_vm)` |
 | `LCC-012` | SMBIOS Type 17, Storage/NVMe та сервіс інвентаризації | Phase 4 | Neon High | Висока / Середній | `LCC-009`, `RS-03`, `RS-06` | `TODO` |
 | `LCC-013` | `HardwareViewModel`, вкладки обладнання та експорт звіту | Phase 4 | Carbon High | Середня / Низький | `LCC-005`, `LCC-012` | `TODO` |
 | `LCC-014` | Опційний Windows Service `LegionSensorBridge` (MPL-2.0) | Phase 4 | Neon High | Висока / Високий | `LCC-007`, `LCC-012`, `RS-01` | `TODO` |
@@ -223,7 +223,11 @@
   1. `DashboardViewModel` із mutex-snapshot + atomic flag coalescing у UI-потік (`<= 1 Hz`), обробка `SensorAvailability::Stale` / `Unavailable`.
   2. Верстка `DashboardPage.qml` (4 KPI картки з `tnum`, `LccLineChart` 1m/5m, картка статусу системи та стану мосту сенсорів).
 - **Критерії приймання:** CPU `< 1.5%` на активному Dashboard; нуль стрибків цифр (`tnum`); чітке відображення `Stale`/`N/A`.
-- **Тести:** `test_dashboard_vm.cpp`.
+- **Тести:** `tests/unit/test_dashboard_vm.cpp` (5 тестів: NVML + WinAPI форматування, `Stale`/`ReadError`/PDH GPU fallback, coalescing `<= 1 Hz`, перемикання вікна історії `60s`/`300s`/`600s`, ідемпотентний `shutdown()`).
+- **Результат реалізації (`DONE`):**
+  - **Файли реалізації:** `src/app/DashboardViewModel.hpp`, `src/app/DashboardViewModel.cpp`, `src/ui/qml/Components/KpiMetricCard.qml`, `src/ui/qml/Pages/DashboardPage.qml` (+ підключення `TelemetryHub` / `WinApiTelemetryProvider` / `NvmlGpuProvider` / `DashboardViewModel` у `src/app/main.cpp`, `src/ui/qml/Shell/MainWindow.qml`, `src/app/CMakeLists.txt`, `src/ui/CMakeLists.txt`, `tests/CMakeLists.txt`).
+  - **Збірка та CTest:** `windows-msvc-debug` — `174/174`, `windows-msvc-release` — `175/175`, `windows-msvc-ci` (`/WX`) — `175/175`; `0` попереджень компілятора; `qmllint` — `0` попереджень для `KpiMetricCard.qml` і `DashboardPage.qml`; Release `--smoke-exit` код `0`; Release DLL audit `FORBIDDEN_DLLS=NONE`.
+  - **Обмеження:** Профілювання споживання CPU `< 1.5%` під тривалим навантаженням та візуальна DPI-перевірка Dashboard виконуються в ручному QA; `LegionSensorBridge` (Tier 1) відображається як `Not Installed (Opt-In)` до `LCC-014`.
 
 ---
 

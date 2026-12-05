@@ -43,14 +43,18 @@ qt_add_qml_module(lcc_ui_pages
     IMPORTS
         LegionControlCenter.DesignSystem
         LegionControlCenter.Components
+        LegionControlCenter.Charts
     QML_FILES
         qml/Pages/AuditPage.qml
+        qml/Pages/DashboardPage.qml
 )
 
 target_link_libraries(lcc_ui_pages
     PRIVATE
         lcc::ui_design_system
         lcc::ui_components
+        lcc::ui_charts
+        lcc_ui_chartsplugin
         Qt6::Quick
         Qt6::QuickControls2
 )
@@ -81,6 +85,7 @@ qt_add_qml_module(lcc_ui_components
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/LegionControlCenter/Components"
     IMPORTS
         LegionControlCenter.DesignSystem
+        LegionControlCenter.Charts
     QML_FILES
         qml/Components/LccIcon.qml
         qml/Components/LccButton.qml
@@ -94,11 +99,14 @@ qt_add_qml_module(lcc_ui_components
         qml/Components/LccDataTable.qml
         qml/Components/LccConfirmDialog.qml
         qml/Components/LccSidebarNav.qml
+        qml/Components/KpiMetricCard.qml
 )
 
 target_link_libraries(lcc_ui_components
     PRIVATE
         lcc::ui_design_system
+        lcc::ui_charts
+        lcc_ui_chartsplugin
         Qt6::Quick
         Qt6::QuickControls2
 )

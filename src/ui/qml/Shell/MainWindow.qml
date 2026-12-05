@@ -24,11 +24,14 @@ Window {
         ? navigationController : null
     readonly property var activeAuditViewModel: (typeof auditViewModel !== "undefined" && auditViewModel !== null)
         ? auditViewModel : null
+    readonly property var activeDashboardViewModel: (typeof dashboardViewModel !== "undefined" && dashboardViewModel !== null)
+        ? dashboardViewModel : null
     readonly property var activeConfirmDialogBridge: (typeof confirmDialogBridge !== "undefined" && confirmDialogBridge !== null)
         ? confirmDialogBridge : null
 
     readonly property alias confirmDialog: globalConfirmDialog
     readonly property alias auditPageView: auditPageItem
+    readonly property alias dashboardPageView: dashboardPageItem
 
     readonly property int titlebarHeight: titleBar.titlebarHeight
     readonly property bool reducedMotion: Theme.reducedMotion
@@ -255,15 +258,24 @@ Window {
                             id: phaseBadge
                             anchors.right: parent.right
                             anchors.top: parent.top
-                            text: "Shell Preview"
-                            variant: "neutral"
+                            text: root.currentRouteId === "dashboard" ? "Live 1 Hz" : "Shell Preview"
+                            variant: root.currentRouteId === "dashboard" ? "ok" : "neutral"
+                            showDot: root.currentRouteId === "dashboard"
                         }
                     }
 
-                    // Clean route placeholder card (feature pages land in LCC-009..LCC-027;
+                    DashboardPage {
+                        id: dashboardPageItem
+                        visible: root.currentRouteId === "dashboard"
+                        width: parent.width
+                        dashboardViewModel: root.activeDashboardViewModel
+                    }
+
+                    // Clean route placeholder card for upcoming modules (LCC-012..LCC-027;
                     // zero fabricated hardware/process/gaming telemetry).
                     LccCard {
                         id: placeholderCard
+                        visible: root.currentRouteId !== "dashboard"
                         width: parent.width
 
                         LccEmptyState {

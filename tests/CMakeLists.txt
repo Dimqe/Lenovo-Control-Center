@@ -576,3 +576,37 @@ add_test(
     NAME tst_charts
     COMMAND tst_charts -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_charts.qml"
 )
+
+add_executable(test_dashboard_vm
+    unit/test_dashboard_vm.cpp
+)
+
+target_include_directories(test_dashboard_vm
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_dashboard_vm
+    PRIVATE
+        lcc::app_lib
+        lcc::dashboard
+        lcc::core
+        Qt6::Core
+        Qt6::Test
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_dashboard_vm)
+
+add_custom_command(TARGET test_dashboard_vm POST_BUILD
+    COMMAND "${LCC_WINDEPLOYQT_EXECUTABLE}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
+        --no-translations
+        --no-system-d3d-compiler
+        --no-opengl-sw
+        "$<TARGET_FILE:test_dashboard_vm>"
+    COMMENT "Deploying Qt 6.12.1 runtime DLLs for test_dashboard_vm"
+)
+
+gtest_discover_tests(test_dashboard_vm)
