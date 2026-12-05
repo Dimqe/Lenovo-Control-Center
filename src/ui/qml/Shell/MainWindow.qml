@@ -28,6 +28,8 @@ Window {
         ? dashboardViewModel : null
     readonly property var activeHardwareViewModel: (typeof hardwareViewModel !== "undefined" && hardwareViewModel !== null)
         ? hardwareViewModel : null
+    readonly property var activeProcessViewModel: (typeof processViewModel !== "undefined" && processViewModel !== null)
+        ? processViewModel : null
     readonly property var activeConfirmDialogBridge: (typeof confirmDialogBridge !== "undefined" && confirmDialogBridge !== null)
         ? confirmDialogBridge : null
 
@@ -35,6 +37,7 @@ Window {
     readonly property alias auditPageView: auditPageItem
     readonly property alias dashboardPageView: dashboardPageItem
     readonly property alias hardwarePageView: hardwarePageItem
+    readonly property alias processesPageView: processesPageItem
 
     readonly property int titlebarHeight: titleBar.titlebarHeight
     readonly property bool reducedMotion: Theme.reducedMotion
@@ -204,9 +207,80 @@ Window {
                 }
             }
 
+            // Process Manager route uses full-height split layout so ListView virtualizes cleanly.
+            Item {
+                id: processesWorkspace
+                visible: root.currentRouteId === "processes"
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.topMargin: Theme.space6
+                anchors.bottomMargin: Theme.space5
+                width: Math.min(1440, Math.max(0, workspaceContainer.width - root.workspaceHorizontalPad * 2))
+
+                Item {
+                    id: processesRouteHeader
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    implicitHeight: Math.max(processesRouteHeaderText.implicitHeight, processesRouteBadge.implicitHeight)
+
+                    Column {
+                        id: processesRouteHeaderText
+                        anchors.left: parent.left
+                        anchors.right: processesRouteBadge.left
+                        anchors.rightMargin: Theme.space3
+                        spacing: Theme.space1
+
+                        Text {
+                            width: parent.width
+                            text: root.currentRouteTitle
+                            color: Theme.textPrimary
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.typePageTitle
+                            font.weight: Theme.typePageTitleWeight
+                            lineHeightMode: Text.FixedHeight
+                            lineHeight: Theme.typePageTitleLineHeight
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: root.currentRouteSubtitle
+                            color: Theme.textSecondary
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.typeBody
+                            font.weight: Theme.typeBodyWeight
+                            lineHeightMode: Text.FixedHeight
+                            lineHeight: Theme.typeBodyLineHeight
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+
+                    LccBadge {
+                        id: processesRouteBadge
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        text: "Live 1 Hz"
+                        variant: "ok"
+                        showDot: true
+                    }
+                }
+
+                ProcessesPage {
+                    id: processesPageItem
+                    anchors.top: processesRouteHeader.bottom
+                    anchors.topMargin: Theme.space4
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    processViewModel: root.activeProcessViewModel
+                }
+            }
+
             Flickable {
                 id: workspaceScroll
-                visible: root.currentRouteId !== "audit"
+                visible: root.currentRouteId !== "audit" && root.currentRouteId !== "processes"
                 anchors.fill: parent
                 clip: true
                 contentWidth: width

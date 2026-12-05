@@ -9,10 +9,15 @@
 #include "LenovoWmiReader.hpp"
 #include "NavigationController.hpp"
 #include "NvmlGpuProvider.hpp"
+#include "ProcessSnapshotService.hpp"
+#include "ProcessViewModel.hpp"
+#include "ProcessWin32Adapter.hpp"
+#include "ProtectedProcessGuard.hpp"
 #include "SingleInstanceGuard.hpp"
 #include "SmbiosReader.hpp"
 #include "StorageInfoProvider.hpp"
 #include "TelemetryHub.hpp"
+#include "TrustVerifierCache.hpp"
 #include "WinApiTelemetryProvider.hpp"
 
 #include "lcc/services/Logger.hpp"
@@ -158,8 +163,37 @@ int main(int argc, char* argv[]) {
     auto hardwareViewModel = std::make_unique<lcc::app::HardwareViewModel>(hardwareService);
     hardwareViewModel->refresh();
 
+    auto trustVerifierCache = std::make_shared<lcc::platform::win32::TrustVerifierCache>();
+    const uint32_t selfPid = static_cast<uint32_t>(QCoreApplication::applicationPid());
+    lcc::processes::ProtectedProcessGuard adapterGuard(selfPid);
+    lcc::processes::ProtectedProcessGuard serviceGuard(selfPid);
+    auto processAdapter = std::make_shared<lcc::platform::win32::ProcessWin32Adapter>(
+        std::move(adapterGuard));
+    auto processService = std::make_shared<lcc::processes::ProcessSnapshotService>(
+        processAdapter,
+        std::move(serviceGuard),
+        [trustVerifierCache](const std::string& exePath) {
+            return trustVerifierCache->lookupOrEnqueue(exePath);
+        });
+    auto processViewModel = std::make_unique<lcc::app::ProcessViewModel>(
+        processService,
+        &confirmDialogBridge);
+    if (!smokeExit) {
+        processViewModel->startPolling();
+    }
+
     const auto teardownAppViewModels = [&]() {
         confirmDialogBridge.cancelActive();
+        if (processViewModel) {
+            processViewModel->shutdown();
+            processViewModel.reset();
+        }
+        processService.reset();
+        processAdapter.reset();
+        if (trustVerifierCache) {
+            trustVerifierCache->stop();
+            trustVerifierCache.reset();
+        }
         if (hardwareViewModel) {
             hardwareViewModel->shutdown();
             hardwareViewModel.reset();
@@ -192,6 +226,7 @@ int main(int argc, char* argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("auditViewModel"), auditViewModel.get());
     engine.rootContext()->setContextProperty(QStringLiteral("dashboardViewModel"), dashboardViewModel.get());
     engine.rootContext()->setContextProperty(QStringLiteral("hardwareViewModel"), hardwareViewModel.get());
+    engine.rootContext()->setContextProperty(QStringLiteral("processViewModel"), processViewModel.get());
 
     QQuickWindow* mainWindow = nullptr;
     QObject::connect(

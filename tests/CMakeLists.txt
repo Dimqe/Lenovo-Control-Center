@@ -768,3 +768,90 @@ lcc_apply_compiler_options(test_process_guard)
 
 gtest_discover_tests(test_process_guard)
 
+add_executable(test_process_model
+    unit/test_process_model.cpp
+)
+
+target_include_directories(test_process_model
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_process_model
+    PRIVATE
+        lcc::app_lib
+        lcc::processes
+        lcc::core
+        Qt6::Core
+        Qt6::Test
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_process_model)
+
+add_custom_command(TARGET test_process_model POST_BUILD
+    COMMAND "${LCC_WINDEPLOYQT_EXECUTABLE}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
+        --no-translations
+        --no-system-d3d-compiler
+        --no-opengl-sw
+        "$<TARGET_FILE:test_process_model>"
+    COMMENT "Deploying Qt 6.12.1 runtime DLLs for test_process_model"
+)
+
+gtest_discover_tests(test_process_model)
+
+add_executable(tst_processes_page
+    qml/tst_processes_page.cpp
+)
+
+set_target_properties(tst_processes_page PROPERTIES
+    AUTOMOC ON
+)
+
+target_include_directories(tst_processes_page
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(tst_processes_page
+    PRIVATE
+        lcc::app_lib
+        lcc::processes
+        lcc::core
+        lcc::ui_design_system
+        lcc_ui_design_systemplugin
+        lcc::ui_components
+        lcc_ui_componentsplugin
+        lcc::ui_charts
+        lcc_ui_chartsplugin
+        lcc::ui_pages
+        lcc_ui_pagesplugin
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Qml
+        Qt6::Quick
+        Qt6::QuickControls2
+        Qt6::Svg
+        Qt6::QuickTest
+)
+
+lcc_apply_compiler_options(tst_processes_page)
+
+add_custom_command(TARGET tst_processes_page POST_BUILD
+    COMMAND "${LCC_WINDEPLOYQT_EXECUTABLE}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
+        --no-translations
+        --no-system-d3d-compiler
+        --no-opengl-sw
+        --qmldir "${CMAKE_SOURCE_DIR}/src/ui/qml"
+        --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/qml"
+        "$<TARGET_FILE:tst_processes_page>"
+    COMMENT "Deploying Qt 6.12.1 runtime DLLs and QML imports for tst_processes_page"
+)
+
+add_test(
+    NAME tst_processes_page
+    COMMAND tst_processes_page -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_processes_page.qml"
+)

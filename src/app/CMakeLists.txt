@@ -13,6 +13,12 @@ add_library(lcc_app_lib STATIC
     HardwareViewModel.cpp
     NavigationController.hpp
     NavigationController.cpp
+    ProcessSortFilterProxyModel.hpp
+    ProcessSortFilterProxyModel.cpp
+    ProcessTableModel.hpp
+    ProcessTableModel.cpp
+    ProcessViewModel.hpp
+    ProcessViewModel.cpp
     TrayController.hpp
     TrayController.cpp
     LccSvgIconProvider.hpp
@@ -37,6 +43,7 @@ target_link_libraries(lcc_app_lib
         lcc::core
         lcc::dashboard
         lcc::hardware
+        lcc::processes
         lcc::platform_win32
         Qt6::Core
         Qt6::Gui
