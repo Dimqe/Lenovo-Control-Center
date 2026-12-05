@@ -47,6 +47,7 @@ qt_add_qml_module(lcc_ui_pages
     QML_FILES
         qml/Pages/AuditPage.qml
         qml/Pages/DashboardPage.qml
+        qml/Pages/HardwarePage.qml
 )
 
 target_link_libraries(lcc_ui_pages

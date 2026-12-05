@@ -632,3 +632,91 @@ target_link_libraries(test_smbios_parser
 lcc_apply_compiler_options(test_smbios_parser)
 
 gtest_discover_tests(test_smbios_parser)
+
+add_executable(test_hardware_vm
+    unit/test_hardware_vm.cpp
+)
+
+target_include_directories(test_hardware_vm
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_hardware_vm
+    PRIVATE
+        lcc::app_lib
+        lcc::hardware
+        lcc::core
+        Qt6::Core
+        Qt6::Test
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_hardware_vm)
+
+add_custom_command(TARGET test_hardware_vm POST_BUILD
+    COMMAND "${LCC_WINDEPLOYQT_EXECUTABLE}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
+        --no-translations
+        --no-system-d3d-compiler
+        --no-opengl-sw
+        "$<TARGET_FILE:test_hardware_vm>"
+    COMMENT "Deploying Qt 6.12.1 runtime DLLs for test_hardware_vm"
+)
+
+gtest_discover_tests(test_hardware_vm)
+
+add_executable(tst_hardware_page
+    qml/tst_hardware_page.cpp
+)
+
+set_target_properties(tst_hardware_page PROPERTIES
+    AUTOMOC ON
+)
+
+target_include_directories(tst_hardware_page
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(tst_hardware_page
+    PRIVATE
+        lcc::app_lib
+        lcc::hardware
+        lcc::core
+        lcc::ui_design_system
+        lcc_ui_design_systemplugin
+        lcc::ui_components
+        lcc_ui_componentsplugin
+        lcc::ui_charts
+        lcc_ui_chartsplugin
+        lcc::ui_pages
+        lcc_ui_pagesplugin
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Qml
+        Qt6::Quick
+        Qt6::QuickControls2
+        Qt6::Svg
+        Qt6::QuickTest
+)
+
+lcc_apply_compiler_options(tst_hardware_page)
+
+add_custom_command(TARGET tst_hardware_page POST_BUILD
+    COMMAND "${LCC_WINDEPLOYQT_EXECUTABLE}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
+        --no-translations
+        --no-system-d3d-compiler
+        --no-opengl-sw
+        --qmldir "${CMAKE_SOURCE_DIR}/src/ui/qml"
+        --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/qml"
+        "$<TARGET_FILE:tst_hardware_page>"
+    COMMENT "Deploying Qt 6.12.1 runtime DLLs and QML imports for tst_hardware_page"
+)
+
+add_test(
+    NAME tst_hardware_page
+    COMMAND tst_hardware_page -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_hardware_page.qml"
+)

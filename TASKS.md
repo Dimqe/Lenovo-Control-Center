@@ -21,7 +21,7 @@
 | `LCC-010` | Динамічний `NvmlGpuProvider` та графіки `QSGGeometryNode` | Phase 3 | Neon High | Висока / Середній | `LCC-003`, `LCC-009`, `RS-04` *(VERIFIED)* | `DONE (169/169 Debug, 170/170 Release, 170/170 CI /WX; 0 warnings; FORBIDDEN_DLLS=NONE; Release smoke OK; 11/11 test_nvml_provider incl. live RTX 4060 Laptop probe + 6/6 tst_charts QuickTest on D3D11 RHI)` |
 | `LCC-011` | `DashboardViewModel`, KPI картки та Dashboard сторінка | Phase 3 | Carbon High | Середня / Низький | `LCC-005`, `LCC-010` | `DONE (174/174 Debug, 175/175 Release, 175/175 CI /WX; 0 warnings; qmllint 0 warnings on KpiMetricCard & DashboardPage; FORBIDDEN_DLLS=NONE; Release --smoke-exit code 0; 5/5 test_dashboard_vm)` |
 | `LCC-012` | SMBIOS Type 17, Storage/NVMe та сервіс інвентаризації | Phase 4 | Neon High | Висока / Середній | `LCC-009`, `RS-03` *(UNVERIFIED)*, `RS-06` *(UNVERIFIED)* | `PARTIAL (BLOCKED BY RS-03, RS-06 — 180/180 Debug, 181/181 Release, 181/181 CI /WX; 0 warnings; 6/6 test_smbios_parser; SMBIOS/CPU/HardwareInventoryService + базові томи готові; SMART IOCTL і Lenovo WMI відкладено)` |
-| `LCC-013` | `HardwareViewModel`, вкладки обладнання та експорт звіту | Phase 4 | Carbon High | Середня / Низький | `LCC-005`, `LCC-012` | `TODO` |
+| `LCC-013` | `HardwareViewModel`, вкладки обладнання та експорт звіту | Phase 4 | Carbon High | Середня / Низький | `LCC-005`, `LCC-012` | `DONE (185/185 Debug, 186/186 Release, 186/186 CI /WX; 0 warnings; qmllint 0 warnings on HardwarePage.qml; 4/4 test_hardware_vm + 2/2 tst_hardware_page; Release --smoke-exit code 0; SMART/Lenovo WMI чесно показують Unavailable до RS-03/RS-06)` |
 | `LCC-014` | Опційний Windows Service `LegionSensorBridge` (MPL-2.0) | Phase 4 | Neon High | Висока / Високий | `LCC-007`, `LCC-012`, `RS-01` | `TODO` |
 | `LCC-015` | `ProcessSnapshotService`, `WinVerifyTrust` кеш та `ProtectedGuard` | Phase 5 | Neon High | Висока / Середній | `LCC-007`, `LCC-009` | `TODO` |
 | `LCC-016` | Віртуалізована `ProcessTableModel`, інспектор та UI сторінка | Phase 5 | Carbon High | Середня / Низький | `LCC-005`, `LCC-015` | `TODO` |
@@ -266,7 +266,11 @@
   2. Відображення `Невідомо (BIOS)` для незаповнених полів SMBIOS Type 17 та підказки «дані прошивки, не жива частота».
   3. Картка-пояснення у `Fans & Sensors` при вимкненому `LegionSensorBridge`.
 - **Критерії приймання:** Чистий вигляд без фейкових цифр; усі 6 вкладок відповідають `DESIGN_SYSTEM.md`.
-- **Тести:** `tst_hardware_page.qml`.
+- **Тести:** `tests/unit/test_hardware_vm.cpp` (4 тести: sync/async refresh, `Error`/`Unavailable`, `Unknown (BIOS)` для LPDDR5X, перемикання маскування серійників, експорт файлів JSON/Markdown) + `tests/qml/tst_hardware_page.cpp`/`tst_hardware_page.qml` (6 вкладок на D3D11 RHI, маскування та експорт).
+- **Результат реалізації (`DONE`):**
+  - **Файли реалізації:** `src/app/HardwareViewModel.hpp`, `src/app/HardwareViewModel.cpp`, `src/ui/qml/Pages/HardwarePage.qml` (+ підключення в `src/app/main.cpp`, `src/ui/qml/Shell/MainWindow.qml`, `src/app/CMakeLists.txt`, `src/ui/CMakeLists.txt`, `tests/CMakeLists.txt`).
+  - **Збірка та CTest:** `windows-msvc-debug` — `185/185`, `windows-msvc-release` — `186/186`, `windows-msvc-ci` (`/WX`) — `186/186`; `0` попереджень компілятора; `qmllint` — `0` попереджень для `HardwarePage.qml`; Release `--smoke-exit` код `0`.
+  - **Примітка:** У вкладках Storage, Platform & OEM та Fans & Sensors чесно відображаються стани `Unavailable` для NVMe/SATA SMART (відкладено до `RS-03`), Lenovo WMI (відкладено до `RS-06`) та `LegionSensorBridge` (`LCC-014`).
 
 ### `LCC-014` — Опційний Windows Service `LegionSensorBridge` (`legion-sensor-bridge.exe`)
 - **Фаза:** Phase 4 | **Модель:** `Neon High` *(.NET 8 Windows Service, Session 0 IPC, HVCI/Anti-Cheat/MPL-2.0)*

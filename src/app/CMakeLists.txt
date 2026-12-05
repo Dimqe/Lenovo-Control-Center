@@ -9,6 +9,8 @@ add_library(lcc_app_lib STATIC
     ConfirmDialogBridge.cpp
     DashboardViewModel.hpp
     DashboardViewModel.cpp
+    HardwareViewModel.hpp
+    HardwareViewModel.cpp
     NavigationController.hpp
     NavigationController.cpp
     TrayController.hpp
@@ -34,6 +36,7 @@ target_link_libraries(lcc_app_lib
     PUBLIC
         lcc::core
         lcc::dashboard
+        lcc::hardware
         lcc::platform_win32
         Qt6::Core
         Qt6::Gui

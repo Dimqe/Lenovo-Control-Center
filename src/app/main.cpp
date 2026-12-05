@@ -1,11 +1,17 @@
 #include "AppController.hpp"
 #include "AuditViewModel.hpp"
 #include "ConfirmDialogBridge.hpp"
+#include "CpuTopologyReader.hpp"
 #include "DashboardViewModel.hpp"
+#include "HardwareInventoryService.hpp"
+#include "HardwareViewModel.hpp"
 #include "LccSvgIconProvider.hpp"
+#include "LenovoWmiReader.hpp"
 #include "NavigationController.hpp"
 #include "NvmlGpuProvider.hpp"
 #include "SingleInstanceGuard.hpp"
+#include "SmbiosReader.hpp"
+#include "StorageInfoProvider.hpp"
 #include "TelemetryHub.hpp"
 #include "WinApiTelemetryProvider.hpp"
 
@@ -142,8 +148,24 @@ int main(int argc, char* argv[]) {
         gpuDriverVersion,
         nvmlProvider->isAvailable());
 
+    auto storageProvider = std::make_shared<lcc::platform::win32::StorageInfoProvider>();
+    lcc::hardware::HardwareAdapters hwAdapters;
+    hwAdapters.readSmbios = &lcc::platform::win32::SmbiosReader::readSystem;
+    hwAdapters.readCpuTopology = &lcc::platform::win32::CpuTopologyReader::readSystem;
+    hwAdapters.readStorage = [storageProvider]() { return storageProvider->readInventory(); };
+    hwAdapters.readLenovoOem = &lcc::platform::win32::LenovoWmiReader::readStatus;
+    auto hardwareService = std::make_shared<lcc::hardware::HardwareInventoryService>(std::move(hwAdapters));
+    auto hardwareViewModel = std::make_unique<lcc::app::HardwareViewModel>(hardwareService);
+    hardwareViewModel->refresh();
+
     const auto teardownAppViewModels = [&]() {
         confirmDialogBridge.cancelActive();
+        if (hardwareViewModel) {
+            hardwareViewModel->shutdown();
+            hardwareViewModel.reset();
+        }
+        hardwareService.reset();
+        storageProvider.reset();
         if (dashboardViewModel) {
             dashboardViewModel->shutdown();
             dashboardViewModel.reset();
@@ -169,6 +191,7 @@ int main(int argc, char* argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("confirmDialogBridge"), &confirmDialogBridge);
     engine.rootContext()->setContextProperty(QStringLiteral("auditViewModel"), auditViewModel.get());
     engine.rootContext()->setContextProperty(QStringLiteral("dashboardViewModel"), dashboardViewModel.get());
+    engine.rootContext()->setContextProperty(QStringLiteral("hardwareViewModel"), hardwareViewModel.get());
 
     QQuickWindow* mainWindow = nullptr;
     QObject::connect(

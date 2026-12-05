@@ -26,12 +26,15 @@ Window {
         ? auditViewModel : null
     readonly property var activeDashboardViewModel: (typeof dashboardViewModel !== "undefined" && dashboardViewModel !== null)
         ? dashboardViewModel : null
+    readonly property var activeHardwareViewModel: (typeof hardwareViewModel !== "undefined" && hardwareViewModel !== null)
+        ? hardwareViewModel : null
     readonly property var activeConfirmDialogBridge: (typeof confirmDialogBridge !== "undefined" && confirmDialogBridge !== null)
         ? confirmDialogBridge : null
 
     readonly property alias confirmDialog: globalConfirmDialog
     readonly property alias auditPageView: auditPageItem
     readonly property alias dashboardPageView: dashboardPageItem
+    readonly property alias hardwarePageView: hardwarePageItem
 
     readonly property int titlebarHeight: titleBar.titlebarHeight
     readonly property bool reducedMotion: Theme.reducedMotion
@@ -258,8 +261,24 @@ Window {
                             id: phaseBadge
                             anchors.right: parent.right
                             anchors.top: parent.top
-                            text: root.currentRouteId === "dashboard" ? "Live 1 Hz" : "Shell Preview"
-                            variant: root.currentRouteId === "dashboard" ? "ok" : "neutral"
+                            text: {
+                                if (root.currentRouteId === "dashboard") {
+                                    return "Live 1 Hz"
+                                }
+                                if (root.currentRouteId === "hardware") {
+                                    return "Standard User"
+                                }
+                                return "Shell Preview"
+                            }
+                            variant: {
+                                if (root.currentRouteId === "dashboard") {
+                                    return "ok"
+                                }
+                                if (root.currentRouteId === "hardware") {
+                                    return "info"
+                                }
+                                return "neutral"
+                            }
                             showDot: root.currentRouteId === "dashboard"
                         }
                     }
@@ -271,11 +290,18 @@ Window {
                         dashboardViewModel: root.activeDashboardViewModel
                     }
 
-                    // Clean route placeholder card for upcoming modules (LCC-012..LCC-027;
+                    HardwarePage {
+                        id: hardwarePageItem
+                        visible: root.currentRouteId === "hardware"
+                        width: parent.width
+                        hardwareViewModel: root.activeHardwareViewModel
+                    }
+
+                    // Clean route placeholder card for upcoming modules (LCC-014..LCC-027;
                     // zero fabricated hardware/process/gaming telemetry).
                     LccCard {
                         id: placeholderCard
-                        visible: root.currentRouteId !== "dashboard"
+                        visible: root.currentRouteId !== "dashboard" && root.currentRouteId !== "hardware"
                         width: parent.width
 
                         LccEmptyState {
