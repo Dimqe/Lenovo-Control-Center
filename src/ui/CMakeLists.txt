@@ -2,6 +2,8 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2)
 
 set(CMAKE_AUTOMOC ON)
 
+add_subdirectory(charts)
+
 qt_add_qml_module(lcc_ui_shell
     URI LegionControlCenter.Shell
     VERSION 1.0
@@ -11,6 +13,7 @@ qt_add_qml_module(lcc_ui_shell
     IMPORTS
         LegionControlCenter.DesignSystem
         LegionControlCenter.Components
+        LegionControlCenter.Charts
         LegionControlCenter.Pages
     QML_FILES
         qml/Shell/CustomTitleBar.qml
@@ -22,6 +25,8 @@ target_link_libraries(lcc_ui_shell
     PRIVATE
         lcc::ui_design_system
         lcc::ui_components
+        lcc::ui_charts
+        lcc_ui_chartsplugin
         lcc::ui_pages
         Qt6::Quick
         Qt6::QuickControls2

@@ -509,3 +509,70 @@ add_test(
     NAME tst_audit_page
     COMMAND tst_audit_page -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_audit_page.qml"
 )
+
+add_executable(test_nvml_provider
+    integration/test_nvml_provider.cpp
+)
+
+target_include_directories(test_nvml_provider
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_nvml_provider
+    PRIVATE
+        lcc::platform_win32
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_nvml_provider)
+
+gtest_discover_tests(test_nvml_provider)
+
+add_executable(tst_charts
+    qml/tst_charts.cpp
+)
+
+set_target_properties(tst_charts PROPERTIES
+    AUTOMOC ON
+)
+
+target_include_directories(tst_charts
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(tst_charts
+    PRIVATE
+        lcc::ui_design_system
+        lcc_ui_design_systemplugin
+        lcc::ui_charts
+        lcc_ui_chartsplugin
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Qml
+        Qt6::Quick
+        Qt6::QuickControls2
+        Qt6::QuickTest
+)
+
+lcc_apply_compiler_options(tst_charts)
+
+add_custom_command(TARGET tst_charts POST_BUILD
+    COMMAND "${LCC_WINDEPLOYQT_EXECUTABLE}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
+        --no-translations
+        --no-system-d3d-compiler
+        --no-opengl-sw
+        --qmldir "${CMAKE_SOURCE_DIR}/src/ui/qml"
+        --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/qml"
+        "$<TARGET_FILE:tst_charts>"
+    COMMENT "Deploying Qt 6.12.1 runtime DLLs and QML imports for tst_charts"
+)
+
+add_test(
+    NAME tst_charts
+    COMMAND tst_charts -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_charts.qml"
+)

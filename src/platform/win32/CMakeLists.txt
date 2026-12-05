@@ -7,6 +7,8 @@ add_library(lcc_platform_win32 STATIC
     SingleInstanceGuard.cpp
     WinApiTelemetryProvider.hpp
     WinApiTelemetryProvider.cpp
+    NvmlGpuProvider.hpp
+    NvmlGpuProvider.cpp
 )
 
 add_library(lcc::platform_win32 ALIAS lcc_platform_win32)
