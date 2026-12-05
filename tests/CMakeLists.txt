@@ -93,6 +93,27 @@ lcc_apply_compiler_options(test_sqlite_audit)
 
 gtest_discover_tests(test_sqlite_audit)
 
+add_executable(test_ipc_security
+    integration/test_ipc_security.cpp
+)
+
+target_include_directories(test_ipc_security
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_ipc_security
+    PRIVATE
+        lcc::ipc
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_ipc_security)
+
+gtest_discover_tests(test_ipc_security)
+
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Svg Test QuickTest)
 
 add_executable(test_single_instance
