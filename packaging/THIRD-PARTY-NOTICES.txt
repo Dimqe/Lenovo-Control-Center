@@ -1,0 +1,101 @@
+LEGION CONTROL CENTER v1.0.0 — THIRD-PARTY SOFTWARE NOTICES & LICENSES
+========================================================================
+
+This distribution of Legion Control Center includes or interfaces with the
+third-party open-source components listed below. All Qt 6 libraries are
+dynamically linked as separate .dll files to preserve user relinking rights
+under the GNU Lesser General Public License v3 (LGPLv3).
+
+------------------------------------------------------------------------
+1. Qt 6.12.1 LTS (win64_msvc2022_64)
+------------------------------------------------------------------------
+Components used:
+  Qt6Core, Qt6Gui, Qt6Qml, Qt6Quick, Qt6QuickControls2, Qt6QuickLayouts,
+  Qt6Svg, Qt6Concurrent, Qt6Network, Qt6OpenGL, Qt6QuickTemplates2
+  (Forbidden GPLv3-only / excluded modules NOT used and NOT distributed:
+   Qt6Charts, Qt6Graphs, Qt6WebEngine, Qt6Quick3D, Qt5Compat, Qt6Widgets)
+
+Copyright: The Qt Company Ltd. and other contributors.
+License: GNU Lesser General Public License version 3 (LGPLv3)
+         (QtEntryPoint on Windows: BSD-3-Clause)
+Official Source (CCS):
+  https://download.qt.io/official_releases/qt/6.12/6.12.1/single/
+Build ABI: MSVC v143 (win64_msvc2022_64), dynamic CRT (/MD), zero Qt patches.
+
+LGPLv3 Relinking & Written Offer Notice:
+  Per LGPLv3 §4(d), you may replace the distributed Qt 6.12.1 DLLs with your
+  own ABI-compatible build of Qt 6.12.1, and you are permitted to reverse
+  engineer this application strictly as needed to debug such modifications.
+  Full license texts for both GPLv3 and LGPLv3 are incorporated by reference
+  and available at:
+    - GNU General Public License v3.0: https://www.gnu.org/licenses/gpl-3.0.txt
+    - GNU Lesser General Public License v3.0: https://www.gnu.org/licenses/lgpl-3.0.txt
+  Written Offer: For at least three (3) years from distribution, Complete
+  Corresponding Source for the LGPLv3 components may be obtained via the
+  official Qt 6.12.1 single-source archive above or upon written request.
+
+------------------------------------------------------------------------
+2. C++ Runtime Dependencies (vcpkg baseline 9eec002df1cd109f8f104cd966a763daf9751489)
+------------------------------------------------------------------------
+- spdlog 1.17.0#1 (https://github.com/gabime/spdlog)
+  Copyright (c) 2016 Gabi Melman.
+  License: MIT License.
+
+- fmt 12.2.0#1 (https://github.com/fmtlib/fmt)
+  Copyright (c) 2012 - present, Victor Zverovich and {fmt} contributors.
+  License: MIT License.
+
+- nlohmann/json 3.12.0#2 (https://github.com/nlohmann/json)
+  Copyright (c) 2013-2026 Niels Lohmann.
+  License: MIT License (header-only).
+
+- SQLite 3.53.4#2 (https://www.sqlite.org/)
+  License: Public Domain (SQLite Blessing).
+
+(Note: GoogleTest 1.18.0, BSD-3-Clause, is used strictly for automated unit/
+ integration tests and is NOT distributed in the release bundle.)
+
+------------------------------------------------------------------------
+3. Embedded Design Assets (resources/PROVENANCE.md)
+------------------------------------------------------------------------
+- Inter Font Family v4.1 (https://github.com/rsms/inter)
+  Copyright (c) 2016-2024 The Inter Project Authors.
+  License: SIL Open Font License 1.1 (OFL-1.1).
+
+- JetBrains Mono v2.304 (https://github.com/JetBrains/JetBrainsMono)
+  Copyright (c) 2020-2023 JetBrains s.r.o.
+  License: SIL Open Font License 1.1 (OFL-1.1).
+
+- Lucide Icons v1.87.0 (https://github.com/lucide-icons/lucide)
+  Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022
+  as part of Feather (MIT). All other copyright (c) for Lucide are held by
+  Lucide Contributors 2022-2026.
+  License: ISC License.
+
+------------------------------------------------------------------------
+4. Optional External Integrations (NOT Bundled in Default Release)
+------------------------------------------------------------------------
+- LegionSensorBridge / LibreHardwareMonitorLib (MPL-2.0):
+  Optional Tier-1 Windows Service is NOT installed and NOT distributed in the
+  default release bundle (blocked/opt-in per RS-01 / LCC-014). If distributed
+  separately in the future, it is governed by Mozilla Public License 2.0
+  (https://www.mozilla.org/en-US/MPL/2.0/) with full source availability for
+  LibreHardwareMonitorLib and any modified MPL-2.0 files.
+
+- NVIDIA NVML (nvml.dll):
+  Clean-room C ABI declarations only; dynamically loaded from System32 if an
+  NVIDIA driver is installed. No NVIDIA SDK headers or binaries are bundled.
+
+- Intel PresentMon (PresentMonAPI2.dll, MIT):
+  Clean-room C ABI declarations only; optionally dynamically loaded from
+  System32 or %ProgramFiles%\Intel\PresentMon\ if installed by the user.
+  No PresentMon binaries or SDK headers are bundled.
+
+------------------------------------------------------------------------
+5. MIT / ISC / BSD / LGPLv3 Summary Notice
+------------------------------------------------------------------------
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the MIT/ISC-licensed components listed above to deal in them without
+restriction, including without limitation the rights to use, copy, modify,
+merge, publish, distribute, sublicense, and/or sell copies, subject to
+including the above copyright notices and this permission notice.

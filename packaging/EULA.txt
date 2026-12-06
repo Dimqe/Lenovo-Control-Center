@@ -1,0 +1,43 @@
+LEGION CONTROL CENTER — END USER LICENSE AGREEMENT (EULA)
+Version 1.0.0
+
+1. LICENSE GRANT
+Legion Control Center ("the Software") is licensed, not sold, for personal and
+commercial use on Windows 11 x64 systems subject to the terms below and the
+third-party license notices in THIRD-PARTY-NOTICES.txt.
+
+2. LGPLv3 SECTION 4 — USER MODIFICATION & DEBUGGING PERMISSION
+This Software dynamically links against the Qt 6.12.1 LTS framework licensed
+under the GNU Lesser General Public License version 3 (LGPLv3). In strict
+compliance with Section 4 of the LGPLv3:
+- You are explicitly permitted to modify the LGPLv3-licensed Qt shared
+  libraries (.dll) distributed alongside this Software and to replace those
+  shared libraries with compatible versions built by you.
+- You are explicitly permitted to perform reverse engineering of this Software
+  to the extent strictly necessary for debugging your modifications to the
+  LGPLv3-licensed Qt libraries.
+- Authenticity/integrity checks performed by legion-helper.exe validate only
+  the Legion Control Center executables (legion-ui.exe / legion-helper.exe)
+  and do not block replacement of Qt dynamic libraries.
+
+3. COMPLETE CORRESPONDING SOURCE (CCS) — WRITTEN OFFER (LGPLv3 §4(d))
+The exact unmodified source code for Qt 6.12.1 LTS is publicly available from
+The Qt Company at:
+  https://download.qt.io/official_releases/qt/6.12/6.12.1/single/
+In addition, upon written request valid for at least three (3) years from the
+date of distribution of this release, the distributor will provide the Complete
+Corresponding Source for the LGPLv3 libraries included in this bundle for a
+charge no more than the reasonable cost of physically performing source
+distribution.
+
+4. SECURITY & LEAST PRIVILEGE
+- legion-ui.exe executes strictly as Standard User (asInvoker).
+- legion-helper.exe executes only on-demand with Windows UAC elevation
+  (requireAdministrator) for allowlisted administrative operations.
+- No kernel drivers or third-party hardware bridge services are installed by
+  default.
+
+5. WARRANTY DISCLAIMER
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
