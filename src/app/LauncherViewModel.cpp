@@ -288,6 +288,86 @@ void LauncherViewModel::executeByIndex(int index, bool runElevated) {
     });
 }
 
+void LauncherViewModel::executeItemById(const QString& itemId, bool runElevated) {
+    if (shutDown_ || !service_ || itemId.trimmed().isEmpty()) {
+        return;
+    }
+
+    const std::string idUtf8 = itemId.trimmed().toUtf8().toStdString();
+    if (idUtf8.starts_with("cmd:")) {
+        auto res = service_->executeItem(idUtf8, false);
+        if (!res) {
+            setStatus(toQString(res.error().message), true);
+        }
+        return;
+    }
+
+    joinExecWorker();
+    auto svc = service_;
+    auto alive = alive_;
+    execWorker_ = std::jthread([this, svc = std::move(svc), alive = std::move(alive), idUtf8, runElevated]() {
+        auto res = svc->executeItem(idUtf8, runElevated);
+        if (!alive->load(std::memory_order_acquire)) {
+            return;
+        }
+        if (!res) {
+            const Error err = res.error();
+            QMetaObject::invokeMethod(
+                this,
+                [this, alive, err]() {
+                    if (!alive->load(std::memory_order_acquire)) {
+                        return;
+                    }
+                    setStatus(toQString(err.message), err.code != ErrorCode::ElevationCancelled);
+                },
+                Qt::QueuedConnection);
+        }
+    });
+}
+
+void LauncherViewModel::executeCustomCommand(const QString& id, bool runElevated) {
+    const QString trimmed = id.trimmed();
+    if (shutDown_ || trimmed.isEmpty()) {
+        return;
+    }
+    if (service_) {
+        executeItemById(QStringLiteral("custom:") + trimmed, runElevated);
+    }
+}
+
+QVariantList LauncherViewModel::quickSearch(const QString& query, int maxResults) const {
+    QVariantList out;
+    if (!service_) {
+        return out;
+    }
+    const size_t limit = static_cast<size_t>(std::clamp(maxResults, 1, 25));
+    const auto ranked = service_->search(query.toUtf8().toStdString(), limit);
+    out.reserve(static_cast<qsizetype>(ranked.size()));
+    for (const auto& entry : ranked) {
+        const auto& item = entry.item;
+        const bool isLucide = item.iconCacheKey.starts_with("lucide:") ||
+                              item.kind == LauncherItemKind::LccCommand;
+        QString shellIconUrl;
+        if (!isLucide && !item.iconCacheKey.empty()) {
+            const QByteArray encoded = QUrl::toPercentEncoding(toQString(item.iconCacheKey));
+            shellIconUrl = QStringLiteral("image://launcher-icons/%1?size=24").arg(QString::fromUtf8(encoded));
+        }
+
+        QVariantMap m;
+        m.insert(QStringLiteral("id"), toQString(item.id));
+        m.insert(QStringLiteral("kind"), kindIdFor(item.kind));
+        m.insert(QStringLiteral("kindLabel"), kindLabelFor(item.kind));
+        m.insert(QStringLiteral("title"), toQString(item.title));
+        m.insert(QStringLiteral("subtitle"), toQString(item.subtitle));
+        m.insert(QStringLiteral("supportsElevation"), item.supportsElevation);
+        m.insert(QStringLiteral("lucideIcon"), fallbackLucideIconFor(item));
+        m.insert(QStringLiteral("shellIconUrl"), shellIconUrl);
+        m.insert(QStringLiteral("useShellIcon"), !shellIconUrl.isEmpty());
+        out.push_back(m);
+    }
+    return out;
+}
+
 void LauncherViewModel::refreshIndex() {
     if (!service_) {
         return;

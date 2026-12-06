@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import LegionControlCenter.DesignSystem
 import LegionControlCenter.Components
 import LegionControlCenter.Pages
@@ -591,13 +592,18 @@ Window {
                                 if (root.currentRouteId === "hardware") {
                                     return "Standard User"
                                 }
+                                if (root.currentRouteId === "launcher") {
+                                    return (root.activeLauncherViewModel && root.activeLauncherViewModel.indexedCount > 0)
+                                        ? (root.activeLauncherViewModel.indexedCount + " Indexed")
+                                        : "Command Palette"
+                                }
                                 if (root.currentRouteId === "settings") {
                                     return "Launcher & Prefs"
                                 }
                                 return "Shell Preview"
                             }
                             variant: {
-                                if (root.currentRouteId === "dashboard") {
+                                if (root.currentRouteId === "dashboard" || root.currentRouteId === "launcher") {
                                     return "ok"
                                 }
                                 if (root.currentRouteId === "hardware" || root.currentRouteId === "settings") {
@@ -623,6 +629,146 @@ Window {
                         hardwareViewModel: root.activeHardwareViewModel
                     }
 
+                    Column {
+                        id: launcherRouteView
+                        visible: root.currentRouteId === "launcher"
+                        width: parent.width
+                        spacing: Theme.space4
+
+                        LccCard {
+                            width: parent.width
+                            cardPadding: Theme.space4
+
+                            Column {
+                                id: inlineSearchColumn
+                                width: parent.width
+                                spacing: Theme.space3
+
+                                property var inlineResults: []
+
+                                function refreshInlineSearch() {
+                                    if (!root.activeLauncherViewModel || launcherInlineSearch.text.trim().length === 0) {
+                                        inlineResults = []
+                                        return
+                                    }
+                                    inlineResults = root.activeLauncherViewModel.quickSearch(launcherInlineSearch.text, 8)
+                                }
+
+                                RowLayout {
+                                    width: inlineSearchColumn.width
+                                    spacing: Theme.space3
+
+                                    LccInput {
+                                        id: launcherInlineSearch
+                                        Layout.fillWidth: true
+                                        placeholderText: "Search indexed apps, files, and commands..."
+                                        onTextChanged: inlineSearchColumn.refreshInlineSearch()
+                                    }
+
+                                    LccButton {
+                                        text: "Open Command Palette (Ctrl+K)"
+                                        size: "sm"
+                                        variant: "primary"
+                                        iconName: "command"
+                                        enabled: root.activeLauncherViewModel !== null
+                                        onClicked: root.triggerCommandPalette()
+                                    }
+                                }
+
+                                Column {
+                                    id: inlineResultsList
+                                    visible: inlineSearchColumn.inlineResults.length > 0
+                                    width: inlineSearchColumn.width
+                                    spacing: Theme.space2
+
+                                    Repeater {
+                                        model: inlineSearchColumn.inlineResults
+
+                                        delegate: Rectangle {
+                                            id: inlineRow
+                                            required property var modelData
+
+                                            width: inlineResultsList.width
+                                            height: 48
+                                            radius: Theme.radiusSm
+                                            color: Theme.bgSidebar
+                                            border.width: root.hairlineWidth
+                                            border.color: Theme.borderSubtle
+
+                                            RowLayout {
+                                                anchors.fill: parent
+                                                anchors.leftMargin: Theme.space3
+                                                anchors.rightMargin: Theme.space3
+                                                spacing: Theme.space3
+
+                                                LccIcon {
+                                                    name: inlineRow.modelData.lucideIcon || "command"
+                                                    iconSize: 16
+                                                    color: Theme.textSecondary
+                                                }
+
+                                                Column {
+                                                    Layout.fillWidth: true
+                                                    spacing: 1
+
+                                                    Text {
+                                                        width: parent.width
+                                                        text: inlineRow.modelData.title
+                                                        color: Theme.textPrimary
+                                                        font.family: Theme.fontUi
+                                                        font.pixelSize: Theme.typeBody
+                                                        font.weight: Theme.typeBodyMediumWeight
+                                                        elide: Text.ElideRight
+                                                    }
+
+                                                    Text {
+                                                        width: parent.width
+                                                        visible: inlineRow.modelData.subtitle.length > 0
+                                                        text: inlineRow.modelData.subtitle
+                                                        color: Theme.textSecondary
+                                                        font.family: Theme.fontUi
+                                                        font.pixelSize: Theme.typeCaption
+                                                        elide: Text.ElideMiddle
+                                                    }
+                                                }
+
+                                                LccBadge {
+                                                    text: inlineRow.modelData.kindLabel
+                                                    variant: "neutral"
+                                                }
+
+                                                LccButton {
+                                                    text: "Launch"
+                                                    size: "sm"
+                                                    variant: "secondary"
+                                                    iconName: "play"
+                                                    onClicked: {
+                                                        if (root.activeLauncherViewModel) {
+                                                            root.activeLauncherViewModel.executeItemById(inlineRow.modelData.id, false)
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Text {
+                                    visible: launcherInlineSearch.text.trim().length > 0 && inlineSearchColumn.inlineResults.length === 0
+                                    text: "No indexed apps or commands match \"" + launcherInlineSearch.text.trim() + "\"."
+                                    color: Theme.textMuted
+                                    font.family: Theme.fontUi
+                                    font.pixelSize: Theme.typeCaption
+                                }
+                            }
+                        }
+
+                        CustomCommandsSection {
+                            width: parent.width
+                            launcherViewModel: root.activeLauncherViewModel
+                        }
+                    }
+
                     CustomCommandsSection {
                         id: settingsCustomCommands
                         visible: root.currentRouteId === "settings"
@@ -630,12 +776,12 @@ Window {
                         launcherViewModel: root.activeLauncherViewModel
                     }
 
-                    // Clean route placeholder card for upcoming modules (LCC-023..LCC-027;
-                    // zero fabricated hardware/process/gaming telemetry).
+                    // Clean route placeholder card for any unmapped future route
                     LccCard {
                         id: placeholderCard
                         visible: root.currentRouteId !== "dashboard"
                             && root.currentRouteId !== "hardware"
+                            && root.currentRouteId !== "launcher"
                             && root.currentRouteId !== "settings"
                         width: parent.width
 
@@ -705,6 +851,7 @@ Window {
     // Pre-warmed floating Command Palette window (LCC-022; < 50 ms open latency)
     LauncherWindow {
         id: launcherWindowItem
+        anchorWindow: root
         launcherViewModel: root.activeLauncherViewModel
     }
 

@@ -11,7 +11,9 @@ Window {
     id: root
 
     property var launcherViewModel: null
+    property var anchorWindow: null
     property bool closeOnFocusLoss: true
+    property bool ignoreFocusLoss: false
 
     readonly property var vm: launcherViewModel
     readonly property var resultList: vm ? vm.results : []
@@ -31,29 +33,46 @@ Window {
     minimumWidth: 460
     maximumWidth: 640
     visible: vm !== null && vm.open
-    color: "transparent"
+    color: Theme.bgSurfaceElevated
     flags: Qt.FramelessWindowHint | Qt.Tool | Qt.WindowStaysOnTopHint
     title: "Legion Command Palette"
 
+    Timer {
+        id: focusGraceTimer
+        interval: 220
+        repeat: false
+        onTriggered: root.ignoreFocusLoss = false
+    }
+
     function positionCentered() {
+        if (anchorWindow && anchorWindow.visible && anchorWindow.width > 0 && anchorWindow.height > 0) {
+            x = Math.round(anchorWindow.x + (anchorWindow.width - width) / 2)
+            y = Math.round(anchorWindow.y + Math.max(48, Math.min(120, anchorWindow.height * 0.14)))
+            return
+        }
         const availW = Screen.desktopAvailableWidth > 0 ? Screen.desktopAvailableWidth : 1280
         const availH = Screen.desktopAvailableHeight > 0 ? Screen.desktopAvailableHeight : 720
-        x = Math.round(Screen.virtualX + (availW - width) / 2)
-        y = Math.round(Screen.virtualY + Math.max(48, Math.min(140, availH * 0.16)))
+        x = Math.round((availW - width) / 2)
+        y = Math.round(Math.max(48, Math.min(140, availH * 0.16)))
     }
 
     onVisibleChanged: {
         if (visible) {
+            ignoreFocusLoss = true
+            focusGraceTimer.restart()
             positionCentered()
             raise()
             requestActivate()
             queryInput.forceActiveFocus()
             queryInput.selectAll()
+        } else {
+            focusGraceTimer.stop()
+            ignoreFocusLoss = false
         }
     }
 
     onActiveChanged: {
-        if (closeOnFocusLoss && !active && visible && vm) {
+        if (closeOnFocusLoss && !ignoreFocusLoss && !active && visible && vm) {
             vm.closeLauncher()
         }
     }
@@ -63,6 +82,8 @@ Window {
         enabled: root.vm !== null
 
         function onLauncherActivated() {
+            root.ignoreFocusLoss = true
+            focusGraceTimer.restart()
             root.positionCentered()
             root.raise()
             root.requestActivate()

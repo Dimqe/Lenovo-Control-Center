@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import LegionControlCenter.DesignSystem
 import LegionControlCenter.Components
@@ -194,10 +195,41 @@ ColumnLayout {
                     placeholderText: "Title (e.g. GPU-Z Benchmark)"
                 }
 
-                LccInput {
-                    id: cmdExeInput
+                RowLayout {
                     Layout.fillWidth: true
-                    placeholderText: "Executable path (e.g. C:\\Tools\\app.exe)"
+                    spacing: Theme.space2
+
+                    LccInput {
+                        id: cmdExeInput
+                        Layout.fillWidth: true
+                        placeholderText: "Executable path (e.g. C:\\Tools\\app.exe)"
+                    }
+
+                    LccButton {
+                        id: browseExeBtn
+                        text: "Browse..."
+                        size: "sm"
+                        variant: "secondary"
+                        iconName: "folder-open"
+                        onClicked: exeFileDialog.open()
+                    }
+                }
+
+                FileDialog {
+                    id: exeFileDialog
+                    title: "Select Executable"
+                    nameFilters: ["Executables (*.exe)", "All files (*)"]
+                    onAccepted: {
+                        const urlStr = selectedFile.toString()
+                        let nativePath = urlStr.replace(/^file:\/\/\//, "")
+                        nativePath = decodeURIComponent(nativePath).replace(/\//g, "\\")
+                        cmdExeInput.text = nativePath
+                        if (cmdTitleInput.text.trim().length === 0) {
+                            const parts = nativePath.split("\\")
+                            const base = parts.length > 0 ? parts[parts.length - 1] : ""
+                            cmdTitleInput.text = base.replace(/\.exe$/i, "")
+                        }
+                    }
                 }
 
                 LccInput {
@@ -309,6 +341,19 @@ ColumnLayout {
                                     font.family: Theme.fontMono
                                     font.pixelSize: Theme.typeMonoData
                                     elide: Text.ElideMiddle
+                                }
+                            }
+
+                            LccButton {
+                                text: "Launch"
+                                size: "sm"
+                                variant: "secondary"
+                                iconName: "play"
+                                enabled: root.vm !== null
+                                onClicked: {
+                                    if (root.vm) {
+                                        root.vm.executeCustomCommand(cmdRow.modelData.id, false)
+                                    }
                                 }
                             }
 

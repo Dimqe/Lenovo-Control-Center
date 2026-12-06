@@ -63,6 +63,9 @@ public:
     Q_INVOKABLE void cycleNext();
     Q_INVOKABLE void executeSelected(bool runElevated = false);
     Q_INVOKABLE void executeByIndex(int index, bool runElevated = false);
+    Q_INVOKABLE void executeItemById(const QString& itemId, bool runElevated = false);
+    Q_INVOKABLE void executeCustomCommand(const QString& id, bool runElevated = false);
+    Q_INVOKABLE QVariantList quickSearch(const QString& query, int maxResults = 8) const;
     Q_INVOKABLE void refreshIndex();
 
     // Custom commands management (Settings -> CustomCommandsSection.qml)
