@@ -40,6 +40,8 @@ Window {
         ? optimizerViewModel : null
     readonly property var activeLauncherViewModel: (typeof launcherViewModel !== "undefined" && launcherViewModel !== null)
         ? launcherViewModel : null
+    readonly property var activeAutomationViewModel: (typeof automationViewModel !== "undefined" && automationViewModel !== null)
+        ? automationViewModel : null
     readonly property var activeConfirmDialogBridge: (typeof confirmDialogBridge !== "undefined" && confirmDialogBridge !== null)
         ? confirmDialogBridge : null
 
@@ -49,6 +51,7 @@ Window {
     readonly property alias hardwarePageView: hardwarePageItem
     readonly property alias processesPageView: processesPageItem
     readonly property alias optimizerPageView: optimizerPageItem
+    readonly property alias automationPageView: automationPageItem
     readonly property alias launcherWindowView: launcherWindowItem
 
     readonly property int titlebarHeight: titleBar.titlebarHeight
@@ -367,9 +370,87 @@ Window {
                 }
             }
 
+            // Automation route hosts AutomationPage (Profiles CRUD, Rule Builder, Live Console — LCC-024).
+            Item {
+                id: automationWorkspace
+                visible: root.currentRouteId === "automation"
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.topMargin: Theme.space6
+                anchors.bottomMargin: Theme.space5
+                width: Math.min(1440, Math.max(0, workspaceContainer.width - root.workspaceHorizontalPad * 2))
+
+                Item {
+                    id: automationRouteHeader
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    implicitHeight: Math.max(automationRouteHeaderText.implicitHeight, automationRouteBadge.implicitHeight)
+
+                    Column {
+                        id: automationRouteHeaderText
+                        anchors.left: parent.left
+                        anchors.right: automationRouteBadge.left
+                        anchors.rightMargin: Theme.space3
+                        spacing: Theme.space1
+
+                        Text {
+                            width: parent.width
+                            text: root.currentRouteTitle
+                            color: Theme.textPrimary
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.typePageTitle
+                            font.weight: Theme.typePageTitleWeight
+                            lineHeightMode: Text.FixedHeight
+                            lineHeight: Theme.typePageTitleLineHeight
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: root.currentRouteSubtitle
+                            color: Theme.textSecondary
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.typeBody
+                            font.weight: Theme.typeBodyWeight
+                            lineHeightMode: Text.FixedHeight
+                            lineHeight: Theme.typeBodyLineHeight
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+
+                    LccBadge {
+                        id: automationRouteBadge
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        text: (root.activeAutomationViewModel && root.activeAutomationViewModel.engineRunning)
+                            ? "Engine Active"
+                            : "Automation"
+                        variant: (root.activeAutomationViewModel && root.activeAutomationViewModel.engineRunning)
+                            ? "ok"
+                            : "info"
+                        showDot: root.activeAutomationViewModel !== null && root.activeAutomationViewModel.engineRunning
+                    }
+                }
+
+                AutomationPage {
+                    id: automationPageItem
+                    anchors.top: automationRouteHeader.bottom
+                    anchors.topMargin: Theme.space4
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    automationViewModel: root.activeAutomationViewModel
+                }
+            }
+
             Flickable {
                 id: workspaceScroll
-                visible: root.currentRouteId !== "audit" && root.currentRouteId !== "processes" && root.currentRouteId !== "optimizer"
+                visible: root.currentRouteId !== "audit"
+                    && root.currentRouteId !== "processes"
+                    && root.currentRouteId !== "optimizer"
+                    && root.currentRouteId !== "automation"
                 anchors.fill: parent
                 clip: true
                 contentWidth: width

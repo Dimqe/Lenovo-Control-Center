@@ -1,6 +1,10 @@
 #include "AppController.hpp"
 #include "AppxAdapter.hpp"
 #include "AuditViewModel.hpp"
+#include "AutomationActions.hpp"
+#include "AutomationEngine.hpp"
+#include "AutomationTriggers.hpp"
+#include "AutomationViewModel.hpp"
 #include "BloatwareDetector.hpp"
 #include "BuiltInCommandsProvider.hpp"
 #include "CleanerService.hpp"
@@ -19,9 +23,12 @@
 #include "LauncherViewModel.hpp"
 #include "LccSvgIconProvider.hpp"
 #include "LenovoWmiReader.hpp"
+#include "MacroSenderWin32.hpp"
 #include "NavigationController.hpp"
 #include "NvmlGpuProvider.hpp"
 #include "OptimizerViewModel.hpp"
+#include "PowerPlanWin32.hpp"
+#include "PowerShellJobRunner.hpp"
 #include "ProcessSnapshotService.hpp"
 #include "ProcessViewModel.hpp"
 #include "ProcessWin32Adapter.hpp"
@@ -40,6 +47,7 @@
 #include "TelemetryHub.hpp"
 #include "TempCleanerWin32.hpp"
 #include "TrustVerifierCache.hpp"
+#include "WasapiAudioWin32.hpp"
 #include "WinApiTelemetryProvider.hpp"
 #include "WindowsSearchProvider.hpp"
 #include "WindowsSettingsAdapter.hpp"
@@ -324,6 +332,66 @@ int main(int argc, char* argv[]) {
         launcherService,
         customCommandsProvider);
 
+    // Automation Engine & Profiles ViewModel (LCC-023 / LCC-024; RS-09 public WASAPI only)
+    class LauncherAppBridge final : public lcc::automation::IAutomationAppLauncher {
+    public:
+        explicit LauncherAppBridge(std::shared_ptr<lcc::platform::win32::InstalledAppsProvider> p)
+            : provider_(std::move(p)) {}
+        lcc::Result<void> launchExecutable(std::string_view exe, std::string_view args) override {
+            return provider_->launchExecutable(exe, args, false);
+        }
+    private:
+        std::shared_ptr<lcc::platform::win32::InstalledAppsProvider> provider_;
+    };
+
+    auto powerPlanWin32 = std::make_shared<lcc::platform::win32::PowerPlanWin32>();
+    auto wasapiAudioWin32 = std::make_shared<lcc::platform::win32::WasapiAudioWin32>();
+    auto macroSenderWin32 = std::make_shared<lcc::platform::win32::MacroSenderWin32>();
+    auto powerShellRunner = std::make_shared<lcc::platform::win32::PowerShellJobRunner>();
+    auto macroRecursionGuard = std::make_shared<lcc::automation::MacroRecursionGuard>();
+    auto automationAppBridge = std::make_shared<LauncherAppBridge>(installedAppsProvider);
+
+    auto automationEngine = std::make_shared<lcc::automation::AutomationEngine>();
+    auto powerPlanAction = std::make_shared<lcc::automation::PowerPlanAction>(powerPlanWin32, actionCoordinator);
+    auto audioVolumeAction = std::make_shared<lcc::automation::AudioVolumeAction>(wasapiAudioWin32, actionCoordinator);
+    auto launchAppAction = std::make_shared<lcc::automation::LaunchAppAction>(automationAppBridge, actionCoordinator);
+    auto closeAppAction = std::make_shared<lcc::automation::CloseAppAction>(
+        processAdapter,
+        lcc::processes::ProtectedProcessGuard(selfPid),
+        actionCoordinator);
+    auto toastAction = std::make_shared<lcc::automation::ToastAction>();
+    auto macroAction = std::make_shared<lcc::automation::MacroAction>(
+        macroSenderWin32, macroRecursionGuard, /*optInEnabled=*/false, actionCoordinator);
+    auto powerShellAction = std::make_shared<lcc::automation::PowerShellAction>(
+        powerShellRunner, actionCoordinator);
+
+    (void)automationEngine->registerAction(powerPlanAction);
+    (void)automationEngine->registerAction(audioVolumeAction);
+    (void)automationEngine->registerAction(launchAppAction);
+    (void)automationEngine->registerAction(closeAppAction);
+    (void)automationEngine->registerAction(toastAction);
+    (void)automationEngine->registerAction(macroAction);
+    (void)automationEngine->registerAction(powerShellAction);
+
+    (void)rollbackEngine->registerHandler(
+        std::make_shared<lcc::automation::PowerPlanRollbackHandler>(powerPlanWin32));
+    (void)rollbackEngine->registerHandler(
+        std::make_shared<lcc::automation::AudioVolumeRollbackHandler>(wasapiAudioWin32));
+
+    const auto automationProfilesPath =
+        controller.configManager()->configPath().parent_path() / "profiles" / "automation.json";
+    auto automationViewModel = std::make_unique<lcc::app::AutomationViewModel>(
+        automationEngine,
+        automationProfilesPath,
+        powerShellAction,
+        macroAction,
+        macroRecursionGuard,
+        processAdapter,
+        powerPlanWin32,
+        telemetryHub,
+        []() { return std::make_shared<lcc::platform::win32::HotkeyWin32>(); });
+    (void)automationViewModel->loadProfiles();
+
     if (!smokeExit) {
         startupViewModel->refresh();
         storageAnalyzerViewModel->refreshVolumes();
@@ -335,6 +403,30 @@ int main(int argc, char* argv[]) {
 
     const auto teardownAppViewModels = [&]() {
         confirmDialogBridge.cancelActive();
+        if (automationViewModel) {
+            automationViewModel->shutdown();
+            automationViewModel.reset();
+        }
+        if (automationEngine) {
+            automationEngine->stop();
+            automationEngine.reset();
+        }
+        powerShellAction.reset();
+        macroAction.reset();
+        toastAction.reset();
+        closeAppAction.reset();
+        launchAppAction.reset();
+        audioVolumeAction.reset();
+        powerPlanAction.reset();
+        automationAppBridge.reset();
+        macroRecursionGuard.reset();
+        powerShellRunner.reset();
+        macroSenderWin32.reset();
+        if (wasapiAudioWin32) {
+            wasapiAudioWin32->shutdown();
+            wasapiAudioWin32.reset();
+        }
+        powerPlanWin32.reset();
         if (launcherViewModel) {
             launcherViewModel->shutdown();
             launcherViewModel.reset();
@@ -432,6 +524,7 @@ int main(int argc, char* argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("storageAnalyzerViewModel"), storageAnalyzerViewModel.get());
     engine.rootContext()->setContextProperty(QStringLiteral("optimizerViewModel"), optimizerViewModel.get());
     engine.rootContext()->setContextProperty(QStringLiteral("launcherViewModel"), launcherViewModel.get());
+    engine.rootContext()->setContextProperty(QStringLiteral("automationViewModel"), automationViewModel.get());
 
     QQuickWindow* mainWindow = nullptr;
     QObject::connect(

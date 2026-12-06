@@ -104,7 +104,7 @@ flowchart TD
 
 ### Phase 8: Automation Engine (`LCC-023` – `LCC-024`)
 - **Мета:** Подієвий рушій тригерів, типізованих дій (`PowerPlan`, публічний WASAPI — `IMMDeviceEnumerator`, `IAudioEndpointVolume`, `IMMNotificationClient` для гучності, mute й моніторингу пристроїв за `RS-09` `VERIFIED (DECIDED)`, без `IPolicyConfig`, програми, opt-in макроси без рекурсії), PowerShell у Win32 Job Object та UI конструктора правил.
-- **Завдання:** `LCC-023` (`DONE` — Neon High — Automation Engine, тригери, типізовані дії, публічний WASAPI за `RS-09` без `IPolicyConfig`, opt-in макроси, `PowerShellJobRunner` у Win32 Job Object), `LCC-024` (Carbon High).
+- **Завдання:** `LCC-023` (`DONE` — Neon High — Automation Engine, тригери, типізовані дії, публічний WASAPI за `RS-09` без `IPolicyConfig`, opt-in макроси, `PowerShellJobRunner` у Win32 Job Object), `LCC-024` (`DONE` — `AutomationViewModel`, `AutomationPage.qml`, `RuleBuilderPanel`, `ScriptPreviewDialog` із SHA-256 схваленням та `LiveConsolePanel`).
 - **Критерії готовності:** `Stop` і таймаут вбивають усе дерево процесів PowerShell; імпортовані правила вимагають ручного схвалення після preview.
 
 ### Phase 9: Gaming Module, Загартування та Реліз (`LCC-025` – `LCC-028`)

@@ -5,6 +5,8 @@ add_library(lcc_app_lib STATIC
     AppController.cpp
     AuditViewModel.hpp
     AuditViewModel.cpp
+    AutomationViewModel.hpp
+    AutomationViewModel.cpp
     CleanerViewModel.hpp
     CleanerViewModel.cpp
     ConfirmDialogBridge.hpp
@@ -58,6 +60,7 @@ target_link_libraries(lcc_app_lib
         lcc::processes
         lcc::optimizer
         lcc::launcher
+        lcc::automation
         lcc::platform_win32
         Qt6::Core
         Qt6::Gui

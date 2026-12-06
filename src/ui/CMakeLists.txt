@@ -47,6 +47,10 @@ qt_add_qml_module(lcc_ui_pages
         LegionControlCenter.Charts
     QML_FILES
         qml/Pages/AuditPage.qml
+        qml/Pages/AutomationPage.qml
+        qml/Pages/Automation/RuleBuilderPanel.qml
+        qml/Pages/Automation/ScriptPreviewDialog.qml
+        qml/Pages/Automation/LiveConsolePanel.qml
         qml/Pages/DashboardPage.qml
         qml/Pages/HardwarePage.qml
         qml/Pages/OptimizerPage.qml
