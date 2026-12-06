@@ -52,6 +52,10 @@ qt_add_qml_module(lcc_ui_pages
         qml/Pages/Automation/ScriptPreviewDialog.qml
         qml/Pages/Automation/LiveConsolePanel.qml
         qml/Pages/DashboardPage.qml
+        qml/Pages/GamingPage.qml
+        qml/Pages/Gaming/GameLibraryPanel.qml
+        qml/Pages/Gaming/GameProfileEditorPanel.qml
+        qml/Pages/Gaming/SessionHistoryPanel.qml
         qml/Pages/HardwarePage.qml
         qml/Pages/OptimizerPage.qml
         qml/Pages/ProcessesPage.qml

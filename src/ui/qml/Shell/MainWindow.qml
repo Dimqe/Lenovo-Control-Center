@@ -42,6 +42,8 @@ Window {
         ? launcherViewModel : null
     readonly property var activeAutomationViewModel: (typeof automationViewModel !== "undefined" && automationViewModel !== null)
         ? automationViewModel : null
+    readonly property var activeGamingViewModel: (typeof gamingViewModel !== "undefined" && gamingViewModel !== null)
+        ? gamingViewModel : null
     readonly property var activeConfirmDialogBridge: (typeof confirmDialogBridge !== "undefined" && confirmDialogBridge !== null)
         ? confirmDialogBridge : null
 
@@ -52,6 +54,7 @@ Window {
     readonly property alias processesPageView: processesPageItem
     readonly property alias optimizerPageView: optimizerPageItem
     readonly property alias automationPageView: automationPageItem
+    readonly property alias gamingPageView: gamingPageItem
     readonly property alias launcherWindowView: launcherWindowItem
 
     readonly property int titlebarHeight: titleBar.titlebarHeight
@@ -445,12 +448,88 @@ Window {
                 }
             }
 
+            // Gaming Hub route uses full-height workspace for library, profile editor, HUD & session analytics (LCC-027).
+            Item {
+                id: gamingWorkspace
+                visible: root.currentRouteId === "gaming"
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.topMargin: Theme.space6
+                anchors.bottomMargin: Theme.space5
+                width: Math.min(1440, Math.max(0, workspaceContainer.width - root.workspaceHorizontalPad * 2))
+
+                Item {
+                    id: gamingRouteHeader
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    implicitHeight: Math.max(gamingRouteHeaderText.implicitHeight, gamingRouteBadge.implicitHeight)
+
+                    Column {
+                        id: gamingRouteHeaderText
+                        anchors.left: parent.left
+                        anchors.right: gamingRouteBadge.left
+                        anchors.rightMargin: Theme.space3
+                        spacing: Theme.space1
+
+                        Text {
+                            width: parent.width
+                            text: root.currentRouteTitle
+                            color: Theme.textPrimary
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.typePageTitle
+                            font.weight: Theme.typePageTitleWeight
+                            lineHeightMode: Text.FixedHeight
+                            lineHeight: Theme.typePageTitleLineHeight
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            width: parent.width
+                            text: root.currentRouteSubtitle
+                            color: Theme.textSecondary
+                            font.family: Theme.fontUi
+                            font.pixelSize: Theme.typeBody
+                            font.weight: Theme.typeBodyWeight
+                            lineHeightMode: Text.FixedHeight
+                            lineHeight: Theme.typeBodyLineHeight
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+
+                    LccBadge {
+                        id: gamingRouteBadge
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        text: (root.activeGamingViewModel && root.activeGamingViewModel.profileActive)
+                            ? "Profile Active"
+                            : "Gaming Hub"
+                        variant: (root.activeGamingViewModel && root.activeGamingViewModel.profileActive)
+                            ? "ok"
+                            : "info"
+                        showDot: root.activeGamingViewModel !== null && root.activeGamingViewModel.profileActive
+                    }
+                }
+
+                GamingPage {
+                    id: gamingPageItem
+                    anchors.top: gamingRouteHeader.bottom
+                    anchors.topMargin: Theme.space4
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    gamingViewModel: root.activeGamingViewModel
+                }
+            }
+
             Flickable {
                 id: workspaceScroll
                 visible: root.currentRouteId !== "audit"
                     && root.currentRouteId !== "processes"
                     && root.currentRouteId !== "optimizer"
                     && root.currentRouteId !== "automation"
+                    && root.currentRouteId !== "gaming"
                 anchors.fill: parent
                 clip: true
                 contentWidth: width

@@ -109,7 +109,7 @@ flowchart TD
 
 ### Phase 9: Gaming Module, Загартування та Реліз (`LCC-025` – `LCC-028`)
 - **Мета:** Детектор ігор, відпрацювання всіх 6 сценаріїв відновлення ігрових профілів, borderless HUD (`2 Hz`), статистика сесій (+ опційний PresentMon після `RS-02`), Gaming UI та фінальне LGPLv3/MPL-2.0 пакування й регресія.
-- **Завдання:** `LCC-025` (`DONE` — Neon High — `SteamLibraryParser`, `EpicManifestParser`, `GameDetector`, 6-сценарійний `GameProfileLifecycle` із SQLite `pre_game_snapshot` та публічним WASAPI за `RS-09` без `IPolicyConfig`, anti-cheat-safe click-through `HudOverlayWindow`), `LCC-026` (`DONE` — Neon High — `PresentMonWin32Adapter` clean-room C ABI / `PresentMonProvider` за `RS-02` без UAC, `GameSessionAnalytics` / `SqliteGameSessionRepository`, інтеграція з `GameProfileLifecycle`), `LCC-027` (Carbon High), `LCC-028` (Carbon High).
+- **Завдання:** `LCC-025` (`DONE` — Neon High — `SteamLibraryParser`, `EpicManifestParser`, `GameDetector`, 6-сценарійний `GameProfileLifecycle` із SQLite `pre_game_snapshot` та публічним WASAPI за `RS-09` без `IPolicyConfig`, anti-cheat-safe click-through `HudOverlayWindow`), `LCC-026` (`DONE` — Neon High — `PresentMonWin32Adapter` clean-room C ABI / `PresentMonProvider` за `RS-02` без UAC, `GameSessionAnalytics` / `SqliteGameSessionRepository`, інтеграція з `GameProfileLifecycle`), `LCC-027` (`DONE` — Carbon High — `GamingViewModel`, `GamingPage.qml`, `GameLibraryPanel`, `GameProfileEditorPanel` з `RS-09` та попередженням `Borderless Windowed`, `SessionHistoryPanel` з `LccLineChart`), `LCC-028` (Carbon High).
 - **Критерії готовності:** Пройдені всі кількісні пороги `TESTING.md` та юридичний чеклист релізу.
 
 ---

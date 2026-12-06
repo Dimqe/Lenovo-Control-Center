@@ -1,4 +1,5 @@
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Svg)
+find_package(nlohmann_json CONFIG REQUIRED)
 
 add_library(lcc_app_lib STATIC
     AppController.hpp
@@ -13,6 +14,8 @@ add_library(lcc_app_lib STATIC
     ConfirmDialogBridge.cpp
     DashboardViewModel.hpp
     DashboardViewModel.cpp
+    GamingViewModel.hpp
+    GamingViewModel.cpp
     HardwareViewModel.hpp
     HardwareViewModel.cpp
     LauncherIconProvider.hpp
@@ -61,11 +64,13 @@ target_link_libraries(lcc_app_lib
         lcc::optimizer
         lcc::launcher
         lcc::automation
+        lcc::gaming
         lcc::platform_win32
         Qt6::Core
         Qt6::Gui
         Qt6::Quick
     PRIVATE
+        nlohmann_json::nlohmann_json
         Qt6::Svg
         user32
         shell32

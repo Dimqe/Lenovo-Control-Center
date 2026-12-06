@@ -14,9 +14,13 @@
 #include "CustomCommandsProvider.hpp"
 #include "DashboardViewModel.hpp"
 #include "FrecencyRepository.hpp"
+#include "GameDetector.hpp"
+#include "GameProfileLifecycle.hpp"
+#include "GamingViewModel.hpp"
 #include "HardwareInventoryService.hpp"
 #include "HardwareViewModel.hpp"
 #include "HotkeyWin32.hpp"
+#include "HudOverlayWindow.hpp"
 #include "InstalledAppsProvider.hpp"
 #include "LauncherIconProvider.hpp"
 #include "LauncherService.hpp"
@@ -29,10 +33,13 @@
 #include "OptimizerViewModel.hpp"
 #include "PowerPlanWin32.hpp"
 #include "PowerShellJobRunner.hpp"
+#include "PresentMonProvider.hpp"
+#include "PresentMonWin32Adapter.hpp"
 #include "ProcessSnapshotService.hpp"
 #include "ProcessViewModel.hpp"
 #include "ProcessWin32Adapter.hpp"
 #include "ProtectedProcessGuard.hpp"
+#include "SessionStatsService.hpp"
 #include "SettingsEngine.hpp"
 #include "ShellIconCache.hpp"
 #include "SingleInstanceGuard.hpp"
@@ -392,6 +399,59 @@ int main(int argc, char* argv[]) {
         []() { return std::make_shared<lcc::platform::win32::HotkeyWin32>(); });
     (void)automationViewModel->loadProfiles();
 
+    // Gaming Module: Detector, 6-Scenario Lifecycle, Session Analytics, Optional PresentMon & HUD (LCC-025..027)
+    const auto gamingDbPath = controller.database()->databasePath();
+    auto preGameSnapshotStore = std::make_shared<lcc::gaming::SqlitePreGameSnapshotStore>(gamingDbPath);
+    (void)preGameSnapshotStore->open();
+    auto gameSessionRepository = std::make_shared<lcc::gaming::SqliteGameSessionRepository>(gamingDbPath);
+    (void)gameSessionRepository->open();
+    auto presentMonWin32Adapter = std::make_shared<lcc::platform::win32::PresentMonWin32Adapter>();
+    auto presentMonProvider = std::make_shared<lcc::gaming::PresentMonProvider>(presentMonWin32Adapter);
+    auto gameSessionAnalytics = std::make_shared<lcc::gaming::GameSessionAnalytics>(
+        gameSessionRepository,
+        presentMonProvider);
+
+    lcc::gaming::GameDetectorConfig gameDetectorCfg;
+    auto gameDetector = std::make_shared<lcc::gaming::GameDetector>(
+        processAdapter,
+        gameDetectorCfg,
+        &lcc::platform::win32::HudOverlayWindow::queryForegroundWindowPid);
+
+    auto hudOverlayWindow = std::make_shared<lcc::platform::win32::HudOverlayWindow>();
+
+    lcc::app::GamingViewModel* gamingViewModelRaw = nullptr;
+    lcc::gaming::GameProfileLifecycleDependencies gamingDeps;
+    gamingDeps.snapshotStore = preGameSnapshotStore;
+    gamingDeps.powerPlanAdapter = powerPlanWin32;
+    gamingDeps.audioAdapter = wasapiAudioWin32; // RS-09 VERIFIED DECIDED: public WASAPI volume/mute only
+    gamingDeps.processAdapter = processAdapter;
+    gamingDeps.processGuard = lcc::processes::ProtectedProcessGuard(selfPid);
+    gamingDeps.auditRepository = auditRepoAlias;
+    gamingDeps.sessionAnalytics = gameSessionAnalytics;
+    gamingDeps.telemetryHub = telemetryHub;
+    gamingDeps.bootTimeUtcMsProvider = &lcc::platform::win32::HudOverlayWindow::queryWindowsBootTimeUtcMs;
+    gamingDeps.onHudStateChanged = [&gamingViewModelRaw](bool enabled, const lcc::HudConfig& cfg) {
+        if (gamingViewModelRaw != nullptr) {
+            gamingViewModelRaw->handleHudStateFromLifecycle(enabled, cfg);
+        }
+    };
+    auto gameProfileLifecycle = std::make_shared<lcc::gaming::GameProfileLifecycle>(std::move(gamingDeps));
+    (void)gameProfileLifecycle->recoverOnStartup();
+
+    const auto gamingProfilesPath =
+        controller.configManager()->configPath().parent_path() / "profiles" / "gaming.json";
+    auto gamingViewModel = std::make_unique<lcc::app::GamingViewModel>(
+        gameDetector,
+        gameProfileLifecycle,
+        gameSessionAnalytics,
+        hudOverlayWindow,
+        gamingProfilesPath,
+        powerPlanWin32,
+        wasapiAudioWin32,
+        telemetryHub);
+    gamingViewModelRaw = gamingViewModel.get();
+    (void)gamingViewModel->loadState();
+
     if (!smokeExit) {
         startupViewModel->refresh();
         storageAnalyzerViewModel->refreshVolumes();
@@ -399,10 +459,42 @@ int main(int argc, char* argv[]) {
         (void)launcherViewModel->bindGlobalHotkey(
             QString::fromUtf8(controller.configManager()->config().launcherHotkey));
         launcherViewModel->refreshIndex();
+        gamingViewModel->refreshLibrary();
     }
 
     const auto teardownAppViewModels = [&]() {
         confirmDialogBridge.cancelActive();
+        gamingViewModelRaw = nullptr;
+        if (gamingViewModel) {
+            gamingViewModel->shutdown();
+            gamingViewModel.reset();
+        }
+        if (gameProfileLifecycle) {
+            (void)gameProfileLifecycle->shutdown();
+            gameProfileLifecycle.reset();
+        }
+        if (gameDetector) {
+            gameDetector->stopWatching();
+            gameDetector.reset();
+        }
+        if (hudOverlayWindow) {
+            hudOverlayWindow->hide();
+            hudOverlayWindow.reset();
+        }
+        gameSessionAnalytics.reset();
+        if (presentMonProvider) {
+            presentMonProvider->shutdown();
+            presentMonProvider.reset();
+        }
+        presentMonWin32Adapter.reset();
+        if (gameSessionRepository) {
+            gameSessionRepository->close();
+            gameSessionRepository.reset();
+        }
+        if (preGameSnapshotStore) {
+            preGameSnapshotStore->close();
+            preGameSnapshotStore.reset();
+        }
         if (automationViewModel) {
             automationViewModel->shutdown();
             automationViewModel.reset();
@@ -525,6 +617,7 @@ int main(int argc, char* argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("optimizerViewModel"), optimizerViewModel.get());
     engine.rootContext()->setContextProperty(QStringLiteral("launcherViewModel"), launcherViewModel.get());
     engine.rootContext()->setContextProperty(QStringLiteral("automationViewModel"), automationViewModel.get());
+    engine.rootContext()->setContextProperty(QStringLiteral("gamingViewModel"), gamingViewModel.get());
 
     QQuickWindow* mainWindow = nullptr;
     QObject::connect(
