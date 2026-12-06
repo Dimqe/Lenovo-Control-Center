@@ -42,6 +42,14 @@ add_library(lcc_platform_win32 STATIC
     InstalledAppsProvider.cpp
     WindowsSearchProvider.hpp
     WindowsSearchProvider.cpp
+    PowerPlanWin32.hpp
+    PowerPlanWin32.cpp
+    WasapiAudioWin32.hpp
+    WasapiAudioWin32.cpp
+    MacroSenderWin32.hpp
+    MacroSenderWin32.cpp
+    PowerShellJobRunner.hpp
+    PowerShellJobRunner.cpp
 )
 
 add_library(lcc::platform_win32 ALIAS lcc_platform_win32)
@@ -62,6 +70,7 @@ target_link_libraries(lcc_platform_win32
         lcc::processes
         lcc::optimizer
         lcc::launcher
+        lcc::automation
         Qt6::Core
         Qt6::Gui
         Qt6::Quick

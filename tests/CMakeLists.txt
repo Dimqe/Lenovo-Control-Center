@@ -1149,3 +1149,49 @@ add_test(
     NAME tst_launcher_window
     COMMAND tst_launcher_window -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_launcher_window.qml"
 )
+
+add_executable(test_automation_engine
+    unit/test_automation_engine.cpp
+)
+
+target_include_directories(test_automation_engine
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_automation_engine
+    PRIVATE
+        lcc::platform_win32
+        lcc::automation
+        lcc::processes
+        lcc::launcher
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_automation_engine)
+
+gtest_discover_tests(test_automation_engine)
+
+add_executable(test_powershell_runner
+    integration/test_powershell_runner.cpp
+)
+
+target_include_directories(test_powershell_runner
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_powershell_runner
+    PRIVATE
+        lcc::platform_win32
+        lcc::automation
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_powershell_runner)
+
+gtest_discover_tests(test_powershell_runner)

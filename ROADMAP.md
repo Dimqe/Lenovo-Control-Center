@@ -54,7 +54,7 @@ flowchart TD
 | `RS-03` | Права Win11 для `IOCTL_STORAGE_QUERY_PROPERTY` (NVMe/SATA SMART температури під `asInvoker`) | `LCC-012` (`UNVERIFIED`) |
 | `RS-06` | Read-only схема Lenovo WMI (`LENOVO_GAMEZONE_DATA`) та безпека на не-Lenovo ПК | `LCC-012` (`UNVERIFIED`) |
 | `RS-01` | Драйвер ядра LibreHardwareMonitor (`PawnIO` vs `WinRing0`), сумісність з Win11 HVCI, Defender, античітами та ліцензійні деталі | `LCC-014` — **`UNVERIFIED`** (`PARTIAL (BLOCKED BY RS-01)`): `WinRing0` = **`VERIFIED INCOMPATIBLE`** (`CVE-2020-14979`, Defender/HVCI/античіти), `PawnIO` = **`UNVERIFIED`** (конфлікт FACEIT AC, GPL-2.0-or-later, потребує тесту Win11 HVCI); Opt-In `install`/`start` заблоковано (`docs/research/RS-01-driver-compatibility.md`) |
-| `RS-09` | Зміна дефолтного аудіопристрою Windows 11 (`IPolicyConfig` vs обмеження v1.0 документованим WASAPI volume/mute) | `LCC-023`, `LCC-025` (`UNVERIFIED`) |
+| `RS-09` | Зміна дефолтного аудіопристрою Windows 11 (`IPolicyConfig` vs обмеження v1.0 документованим WASAPI volume/mute) | `LCC-023`, `LCC-025` — **`VERIFIED (DECIDED)`** *(для v1.0 затверджено тільки публічний WASAPI — `IMMDeviceEnumerator`, `IAudioEndpointVolume`, `IMMNotificationClient` під `asInvoker` для гучності, mute та моніторингу пристроїв із `VerifyFirst` rollback; зміну стандартного аудіопристрою через недокументований `IPolicyConfig` виключено з v1.0: `0` збігів у Win11 SDK `10.0.26100.0`/`10.0.28000.0`, `IPolicyConfigVista` повертає `E_NOINTERFACE` на Win11 `26300.10075`)* |
 | `RS-02` | Інтеграція Intel PresentMon (`PresentMonAPI2`) у CMake та робота без UAC (`Performance Log Users`) | `LCC-026` (`UNVERIFIED`) |
 | `RS-07` | Комерційне ліцензування HWiNFO Shared Memory / Everything SDK | Post-v1.0 (`UNVERIFIED`) |
 
@@ -103,13 +103,13 @@ flowchart TD
 - **Критерії готовності:** Відкриття вікна `< 50 ms`, запит пошуку по 5000+ елементах `< 15 ms`.
 
 ### Phase 8: Automation Engine (`LCC-023` – `LCC-024`)
-- **Мета:** Подієвий рушій тригерів, типізованих дій (`PowerPlan`, WASAPI аудіо з урахуванням `RS-09`, програми, opt-in макроси без рекурсії), PowerShell у Win32 Job Object та UI конструктора правил.
-- **Завдання:** `LCC-023` (Neon High, після `RS-09`), `LCC-024` (Carbon High).
+- **Мета:** Подієвий рушій тригерів, типізованих дій (`PowerPlan`, публічний WASAPI — `IMMDeviceEnumerator`, `IAudioEndpointVolume`, `IMMNotificationClient` для гучності, mute й моніторингу пристроїв за `RS-09` `VERIFIED (DECIDED)`, без `IPolicyConfig`, програми, opt-in макроси без рекурсії), PowerShell у Win32 Job Object та UI конструктора правил.
+- **Завдання:** `LCC-023` (`DONE` — Neon High — Automation Engine, тригери, типізовані дії, публічний WASAPI за `RS-09` без `IPolicyConfig`, opt-in макроси, `PowerShellJobRunner` у Win32 Job Object), `LCC-024` (Carbon High).
 - **Критерії готовності:** `Stop` і таймаут вбивають усе дерево процесів PowerShell; імпортовані правила вимагають ручного схвалення після preview.
 
 ### Phase 9: Gaming Module, Загартування та Реліз (`LCC-025` – `LCC-028`)
 - **Мета:** Детектор ігор, відпрацювання всіх 6 сценаріїв відновлення ігрових профілів, borderless HUD (`2 Hz`), статистика сесій (+ опційний PresentMon після `RS-02`), Gaming UI та фінальне LGPLv3/MPL-2.0 пакування й регресія.
-- **Завдання:** `LCC-025` (Neon High, після `RS-09`), `LCC-026` (Neon High, після `RS-02`), `LCC-027` (Carbon High), `LCC-028` (Carbon High).
+- **Завдання:** `LCC-025` (Neon High, `RS-09` `VERIFIED (DECIDED)`), `LCC-026` (Neon High, після `RS-02`), `LCC-027` (Carbon High), `LCC-028` (Carbon High).
 - **Критерії готовності:** Пройдені всі кількісні пороги `TESTING.md` та юридичний чеклист релізу.
 
 ---

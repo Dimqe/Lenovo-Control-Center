@@ -31,9 +31,9 @@
 | `LCC-020` | Curated Settings Engine, Bloatware Detector & Optimizer Hub UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008`, `LCC-017`, `LCC-018`, `LCC-019` | `DONE (224/224 Debug, 225/225 Release, 225/225 CI /WX; 0 warnings; qmllint 0 warnings on OptimizerPage/CleanerTab/SettingsTab/BloatwareTab; FORBIDDEN_DLLS=NONE; Release --smoke-exit code 0; 5/5 test_optimizer_settings + 3/3 tst_optimizer_page; live UAC HKLM & live AppX/Win32 uninstall UNVERIFIED — manual QA)` |
 | `LCC-021` | `HotkeyManager`, `ILauncherProvider` та Fuzzy/Frecency Ranker | Phase 7 | Neon High | Висока / Середній | `LCC-002`, `LCC-003` | `DONE (229/229 Debug, 230/230 Release, 230/230 CI /WX; 0 warnings; 5/5 test_launcher_ranker PASS incl. 6000-item benchmark 0.68 ms Release / 4.39 ms Debug < 15 ms; 2 LCC-006 IPC DACL tests re-verified PASS under non-elevated Basic User 0x20000; Release --smoke-exit 0; FORBIDDEN_DLLS=NONE)` |
 | `LCC-022` | Попередньо прогрітий `LauncherWindow.qml` (`< 50ms`) | Phase 7 | Carbon High | Середня / Низький | `LCC-004`, `LCC-021` | `DONE (230/230 Debug, 231/231 Release, 231/231 CI /WX; 0 warnings; qmllint 0 warnings on LauncherWindow.qml & CustomCommandsSection.qml; tst_launcher_window 4/4 PASS incl. <50ms pre-warmed open, Up/Down/Tab/Enter/Ctrl+Enter/Esc, cross-thread hotkey & Custom Commands CRUD; 2 LCC-006 IPC DACL tests verified 2/2 PASS under Basic User 0x20000; Release --smoke-exit 0; FORBIDDEN_DLLS=NONE; live multi-DPI desktop global hotkey press UNVERIFIED — manual QA)` |
-| `LCC-023` | Automation Runtime, типізовані дії та `PowerShellJobRunner` | Phase 8 | Neon High | Висока / Високий | `LCC-007`, `LCC-009`, `LCC-021`, `RS-09` | `TODO` |
+| `LCC-023` | Automation Runtime, типізовані дії та `PowerShellJobRunner` | Phase 8 | Neon High | Висока / Високий | `LCC-007`, `LCC-009`, `LCC-021`, `RS-09` *(VERIFIED)* | `DONE (240/240 Debug, 241/241 Release, 241/241 CI /WX; 0 warnings; 6/6 test_automation_engine + 4/4 test_powershell_runner PASS incl. Job Object child-tree kill on Stop & Timeout, SHA-256 approval & import invalidation, hysteresis/debounce, RS-09 public WASAPI only & VerifyFirst rollback; 2 LCC-006 IPC DACL tests verified 2/2 PASS under Basic User 0x20000; Release --smoke-exit 0; FORBIDDEN_DLLS=NONE; live mutating PowerPlan/WASAPI/SendInput UNVERIFIED — manual QA)` |
 | `LCC-024` | Automation профілі CRUD, Rule Builder UI та Live Console | Phase 8 | Carbon High | Середня / Середній | `LCC-005`, `LCC-023` | `TODO` |
-| `LCC-025` | `GameDetector`, 6-сценарійний Recovery Lifecycle та HUD | Phase 9 | Neon High | Висока / Високий | `LCC-015`, `LCC-021`, `LCC-023`, `RS-09` | `TODO` |
+| `LCC-025` | `GameDetector`, 6-сценарійний Recovery Lifecycle та HUD | Phase 9 | Neon High | Висока / Високий | `LCC-015`, `LCC-021`, `LCC-023`, `RS-09` *(VERIFIED)* | `TODO` |
 | `LCC-026` | Gaming Session Stats (SQLite) & опційний PresentMon ETW | Phase 9 | Neon High | Висока / Середній | `LCC-025`, `RS-02` | `TODO` |
 | `LCC-027` | Gaming Hub UI, редактор профілів ігор та аналітика сесій | Phase 9 | Carbon High | Середня / Низький | `LCC-011`, `LCC-026` | `TODO` |
 | `LCC-028` | Release Engineering (`windeployqt`, Inno Setup, LGPL/MPL регресія) | Phase 9 | Carbon High | Середня / Середній | `LCC-001`..`LCC-027` | `TODO` |
@@ -453,16 +453,20 @@
 ### `LCC-023` — Automation Trigger/Action Runtime та `PowerShellJobRunner`
 - **Фаза:** Phase 8 | **Модель:** `Neon High` *(подієвий runtime, anti-recursion макроси, Win32 Job Object)*
 - **Складність / Ризик:** Висока / Високий
-- **Залежності:** `LCC-007`, `LCC-009`, `LCC-021`, **`RS-09`**
-- **Мета:** Реалізувати ядро тригерів та типізованих дій (включно з WASAPI гучністю / аудіо-дією за `RS-09`, opt-in макросами без петель та PowerShell у Job Object).
+- **Залежності:** `LCC-007`, `LCC-009`, `LCC-021`, **`RS-09` (`VERIFIED (DECIDED)`)**
+- **Мета:** Реалізувати ядро тригерів та типізованих дій (включно з публічним WASAPI — `IMMDeviceEnumerator`, `IAudioEndpointVolume`, `IMMNotificationClient` для гучності, mute та моніторингу пристроїв за `RS-09`; зміна стандартного аудіопристрою через `IPolicyConfig` виключена з v1.0; opt-in макроси без петель та PowerShell у Job Object).
 - **Дозволені файли:** `src/modules/automation/*`, `src/platform/win32/PowerPlanWin32.*`, `WasapiAudioWin32.*`, `MacroSenderWin32.*`, `PowerShellJobRunner.*`, `tests/unit/test_automation_engine.cpp`, `tests/integration/test_powershell_runner.cpp`.
 - **Заморожені інтерфейси (Do Not Modify):** `src/core/include/lcc/contracts/*.hpp`.
 - **Підзадачі:**
   1. Тригери: хоткей, процес, живлення, поріг сенсора з гістерезисом/debounce.
-  2. Дії: план живлення, WASAPI (`RS-09`), запуск/закриття програми (`ProtectedProcessGuard`), макрос `SendInput` (anti-recursion scope).
+  2. Дії: план живлення, публічний WASAPI (`RS-09` `VERIFIED (DECIDED)`: `IMMDeviceEnumerator`, `IAudioEndpointVolume`, `IMMNotificationClient` — гучність, mute, моніторинг пристроїв і `VerifyFirst` rollback; без `IPolicyConfig`), запуск/закриття програми (`ProtectedProcessGuard`), макрос `SendInput` (anti-recursion scope).
   3. `PowerShellJobRunner`: `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, UTF-8 стрімінг, таймаут, миттєвий `Stop`, обов'язкова перевірка SHA-256 вмісту (`ActionConfig::approvedContentSha256`) зі скиданням схвалення при імпорті профілів.
 - **Критерії приймання:** `Stop` або таймаут убиває все дерево дочірніх процесів; імпортовані скрипти без ручного preview-підтвердження та з невідповідним або порожнім `approvedContentSha256` блокуються (покрито тестами в `test_automation_engine.cpp` / `test_powershell_runner.cpp`).
-- **Тести:** `test_automation_engine.cpp`, `test_powershell_runner.cpp`.
+- **Тести:** `tests/unit/test_automation_engine.cpp` (`6/6`: FIPS 180-4 SHA-256 + скидання `approvedContentSha256` при імпорті профілю; гістерезис/debounce/ігнор `Stale` у `SensorThresholdTrigger`; `ProcessTrigger`/`PowerTrigger` + opt-in `MacroAction` і `MacroRecursionGuard`; `PowerPlanAction` + публічний WASAPI `AudioVolumeAction` (`RS-09`, блокування `IPolicyConfig`) з `ActionCoordinator` + `RollbackEngine` `VerifyFirst`/`RollbackConflict`/`StaleTarget`; блокування `cmd.exe`/`powershell.exe`/traversal у `LaunchAppAction` і `ProtectedProcessGuard` у `CloseAppAction`; живі read-only тести `PowerPlanWin32` і `WasapiAudioWin32`) та `tests/integration/test_powershell_runner.cpp` (`4/4`: UTF-8 стрімінг stdout/stderr, end-to-end SHA-256 схвалення/підміна, знищення реального дочірнього дерева процесів через `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` при `Stop` і при `Timeout`).
+- **Результат реалізації (`DONE`):**
+  - **Файли реалізації:** `src/modules/automation/{CMakeLists.txt,AutomationInterfaces.hpp,ScriptApproval.*,AutomationTriggers.*,AutomationActions.*,AutomationEngine.*}`, `src/platform/win32/{PowerPlanWin32.*,WasapiAudioWin32.*,MacroSenderWin32.*,PowerShellJobRunner.*}` (+ інтеграція в `CMakeLists.txt`, `src/platform/win32/CMakeLists.txt`, `tests/CMakeLists.txt`).
+  - **Збірка та тести:** `windows-msvc-debug` (`238/240` у elevated shell + `2/2` non-elevated `test_ipc_security` під `runas /trustlevel:0x20000` = `240/240`), `windows-msvc-release` (`239/241` + `2/2` non-elevated = `241/241`), `windows-msvc-ci` (`/WX`, `0` попереджень, `239/241` + `2/2` non-elevated = `241/241`); Release `--smoke-exit` код `0`; `FORBIDDEN_DLLS=NONE`.
+  - **Обмеження / `UNVERIFIED`:** живі мутуючі виклики `PowerSetActiveScheme`, `WasapiAudioWin32::applyEndpointState`, фізичне від'єднання USB/BT-аудіопристрою (`IMMNotificationClient`) та інтерактивний `SendInput` макросів у вікно сторонньої програми винесені в ручне QA (`UNVERIFIED`).
 
 ### `LCC-024` — Automation профілі CRUD, Rule Builder UI та Live Console
 - **Фаза:** Phase 8 | **Модель:** `Carbon High`
@@ -485,7 +489,7 @@
 ### `LCC-025` — `GameDetector`, 6-сценарійний Recovery Lifecycle та Click-Through HUD
 - **Фаза:** Phase 9 | **Модель:** `Neon High` *(детекція бібліотек, транзакційне відновлення стану, borderless `2 Hz` HUD)*
 - **Складність / Ризик:** Висока / Високий
-- **Залежності:** `LCC-015`, `LCC-021`, `LCC-023`, **`RS-09`**
+- **Залежності:** `LCC-015`, `LCC-021`, `LCC-023`, **`RS-09` (`VERIFIED (DECIDED)` — тільки публічний WASAPI `IMMDeviceEnumerator` / `IAudioEndpointVolume` / `IMMNotificationClient` для гучності, mute й моніторингу пристроїв, без `IPolicyConfig`)**
 - **Мета:** Реалізувати виявлення ігор, надійний життєвий цикл відновлення для всіх 6 сценаріїв з `ARCHITECTURE.md` і anti-cheat-безпечний borderless HUD (`500 ms` / `2 Hz`).
 - **Дозволені файли:** `src/modules/gaming/GameDetector.*`, `GameProfileLifecycle.*`, `SteamLibraryParser.*`, `EpicManifestParser.*`, `src/platform/win32/HudOverlayWindow.*`, `tests/unit/test_game_lifecycle.cpp`.
 - **Заморожені інтерфейси (Do Not Modify):** `src/core/include/lcc/contracts/*.hpp`.
