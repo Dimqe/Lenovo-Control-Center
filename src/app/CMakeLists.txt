@@ -13,6 +13,10 @@ add_library(lcc_app_lib STATIC
     DashboardViewModel.cpp
     HardwareViewModel.hpp
     HardwareViewModel.cpp
+    LauncherIconProvider.hpp
+    LauncherIconProvider.cpp
+    LauncherViewModel.hpp
+    LauncherViewModel.cpp
     NavigationController.hpp
     NavigationController.cpp
     OptimizerViewModel.hpp
@@ -53,6 +57,7 @@ target_link_libraries(lcc_app_lib
         lcc::hardware
         lcc::processes
         lcc::optimizer
+        lcc::launcher
         lcc::platform_win32
         Qt6::Core
         Qt6::Gui

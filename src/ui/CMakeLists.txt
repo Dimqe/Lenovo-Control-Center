@@ -18,6 +18,7 @@ qt_add_qml_module(lcc_ui_shell
     QML_FILES
         qml/Shell/CustomTitleBar.qml
         qml/Shell/StatusBar.qml
+        qml/Shell/LauncherWindow.qml
         qml/Shell/MainWindow.qml
 )
 
@@ -56,6 +57,7 @@ qt_add_qml_module(lcc_ui_pages
         qml/Pages/Optimizer/StorageTab.qml
         qml/Pages/Optimizer/SettingsTab.qml
         qml/Pages/Optimizer/BloatwareTab.qml
+        qml/Pages/Settings/CustomCommandsSection.qml
 )
 
 target_link_libraries(lcc_ui_pages

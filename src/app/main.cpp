@@ -2,13 +2,21 @@
 #include "AppxAdapter.hpp"
 #include "AuditViewModel.hpp"
 #include "BloatwareDetector.hpp"
+#include "BuiltInCommandsProvider.hpp"
 #include "CleanerService.hpp"
 #include "CleanerViewModel.hpp"
 #include "ConfirmDialogBridge.hpp"
 #include "CpuTopologyReader.hpp"
+#include "CustomCommandsProvider.hpp"
 #include "DashboardViewModel.hpp"
+#include "FrecencyRepository.hpp"
 #include "HardwareInventoryService.hpp"
 #include "HardwareViewModel.hpp"
+#include "HotkeyWin32.hpp"
+#include "InstalledAppsProvider.hpp"
+#include "LauncherIconProvider.hpp"
+#include "LauncherService.hpp"
+#include "LauncherViewModel.hpp"
 #include "LccSvgIconProvider.hpp"
 #include "LenovoWmiReader.hpp"
 #include "NavigationController.hpp"
@@ -19,6 +27,7 @@
 #include "ProcessWin32Adapter.hpp"
 #include "ProtectedProcessGuard.hpp"
 #include "SettingsEngine.hpp"
+#include "ShellIconCache.hpp"
 #include "SingleInstanceGuard.hpp"
 #include "SmbiosReader.hpp"
 #include "StartupService.hpp"
@@ -32,6 +41,7 @@
 #include "TempCleanerWin32.hpp"
 #include "TrustVerifierCache.hpp"
 #include "WinApiTelemetryProvider.hpp"
+#include "WindowsSearchProvider.hpp"
 #include "WindowsSettingsAdapter.hpp"
 
 #include "lcc/services/ActionCoordinator.hpp"
@@ -248,14 +258,104 @@ int main(int argc, char* argv[]) {
         bloatwareDetector,
         &confirmDialogBridge);
 
+    // App Launcher Core + Pre-Warmed Palette ViewModel (LCC-021 / LCC-022)
+    const std::shared_ptr<lcc::ConfigManager> configManagerAlias(
+        controller.configManager(),
+        [](lcc::ConfigManager*) {});
+    auto shellIconCache = std::make_shared<lcc::platform::win32::ShellIconCache>();
+    auto frecencyStore = std::make_shared<lcc::launcher::SqliteFrecencyStore>(
+        controller.database()->databasePath());
+    (void)frecencyStore->open();
+    auto hotkeyWin32 = std::make_shared<lcc::platform::win32::HotkeyWin32>();
+    auto launcherService = std::make_shared<lcc::launcher::LauncherService>(
+        frecencyStore,
+        hotkeyWin32,
+        configManagerAlias);
+
+    auto builtInCommandsProvider = std::make_shared<lcc::launcher::BuiltInCommandsProvider>();
+    std::weak_ptr<lcc::launcher::LauncherService> weakLauncherService = launcherService;
+    builtInCommandsProvider->setDefaultHandler(
+        [&navigationController, &controller, weakLauncherService](std::string_view commandId) -> lcc::Result<void> {
+            constexpr std::string_view kNavPrefix = "lcc.nav.";
+            if (commandId.starts_with(kNavPrefix)) {
+                const std::string_view route = commandId.substr(kNavPrefix.size());
+                if (!navigationController.navigateTo(
+                        QString::fromUtf8(route.data(), static_cast<qsizetype>(route.size())))) {
+                    return lcc::Result<void>::err(lcc::Error{
+                        .code = lcc::ErrorCode::NotFound,
+                        .message = "Unknown Legion Control Center route.",
+                        .win32Error = 0,
+                        .context = "main::builtInCommandHandler",
+                    });
+                }
+                controller.activateMainWindow();
+                return lcc::Result<void>::ok();
+            }
+            if (commandId == "lcc.action.refresh_launcher") {
+                if (auto svc = weakLauncherService.lock()) {
+                    (void)svc->startAsyncRefresh();
+                }
+                return lcc::Result<void>::ok();
+            }
+            return lcc::Result<void>::err(lcc::Error{
+                .code = lcc::ErrorCode::NotFound,
+                .message = "Unsupported built-in command.",
+                .win32Error = 0,
+                .context = "main::builtInCommandHandler",
+            });
+        });
+
+    auto installedAppsProvider = std::make_shared<lcc::platform::win32::InstalledAppsProvider>(shellIconCache);
+    const auto customCommandsPath =
+        controller.configManager()->configPath().parent_path() / "profiles" / "custom_commands.json";
+    auto customCommandsProvider = std::make_shared<lcc::launcher::CustomCommandsProvider>(
+        customCommandsPath,
+        installedAppsProvider);
+    (void)customCommandsProvider->load();
+    auto windowsSearchProvider = std::make_shared<lcc::platform::win32::WindowsSearchProvider>();
+
+    (void)launcherService->registerProvider(builtInCommandsProvider);
+    (void)launcherService->registerProvider(customCommandsProvider);
+    (void)launcherService->registerProvider(installedAppsProvider);
+    (void)launcherService->registerProvider(windowsSearchProvider);
+    (void)launcherService->loadFrecency();
+
+    auto launcherViewModel = std::make_unique<lcc::app::LauncherViewModel>(
+        launcherService,
+        customCommandsProvider);
+
     if (!smokeExit) {
         startupViewModel->refresh();
         storageAnalyzerViewModel->refreshVolumes();
         optimizerViewModel->refreshSettings();
+        (void)launcherViewModel->bindGlobalHotkey(
+            QString::fromUtf8(controller.configManager()->config().launcherHotkey));
+        launcherViewModel->refreshIndex();
     }
 
     const auto teardownAppViewModels = [&]() {
         confirmDialogBridge.cancelActive();
+        if (launcherViewModel) {
+            launcherViewModel->shutdown();
+            launcherViewModel.reset();
+        }
+        if (launcherService) {
+            launcherService->shutdown();
+            launcherService.reset();
+        }
+        if (hotkeyWin32) {
+            hotkeyWin32->shutdown();
+            hotkeyWin32.reset();
+        }
+        if (frecencyStore) {
+            frecencyStore->close();
+            frecencyStore.reset();
+        }
+        windowsSearchProvider.reset();
+        customCommandsProvider.reset();
+        installedAppsProvider.reset();
+        builtInCommandsProvider.reset();
+        shellIconCache.reset();
         if (optimizerViewModel) {
             optimizerViewModel->shutdown();
             optimizerViewModel.reset();
@@ -318,6 +418,7 @@ int main(int argc, char* argv[]) {
 
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("lcc-icons"), new lcc::app::LccSvgIconProvider());
+    engine.addImageProvider(QStringLiteral("launcher-icons"), new lcc::app::LauncherIconProvider(shellIconCache));
     engine.rootContext()->setContextProperty(QStringLiteral("appController"), &controller);
     engine.rootContext()->setContextProperty(QStringLiteral("dwmTitlebar"), controller.dwmTitlebar());
     engine.rootContext()->setContextProperty(QStringLiteral("navigationController"), &navigationController);
@@ -330,6 +431,7 @@ int main(int argc, char* argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("cleanerViewModel"), cleanerViewModel.get());
     engine.rootContext()->setContextProperty(QStringLiteral("storageAnalyzerViewModel"), storageAnalyzerViewModel.get());
     engine.rootContext()->setContextProperty(QStringLiteral("optimizerViewModel"), optimizerViewModel.get());
+    engine.rootContext()->setContextProperty(QStringLiteral("launcherViewModel"), launcherViewModel.get());
 
     QQuickWindow* mainWindow = nullptr;
     QObject::connect(

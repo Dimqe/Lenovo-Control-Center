@@ -1091,3 +1091,61 @@ add_custom_command(TARGET test_launcher_ranker POST_BUILD
 )
 
 gtest_discover_tests(test_launcher_ranker)
+
+add_executable(tst_launcher_window
+    qml/tst_launcher_window.cpp
+)
+
+set_target_properties(tst_launcher_window PROPERTIES
+    AUTOMOC ON
+)
+
+target_include_directories(tst_launcher_window
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(tst_launcher_window
+    PRIVATE
+        lcc::app_lib
+        lcc::launcher
+        lcc::platform_win32
+        lcc::core
+        lcc::ui_design_system
+        lcc_ui_design_systemplugin
+        lcc::ui_components
+        lcc_ui_componentsplugin
+        lcc::ui_charts
+        lcc_ui_chartsplugin
+        lcc::ui_pages
+        lcc_ui_pagesplugin
+        lcc::ui_shell
+        lcc_ui_shellplugin
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Qml
+        Qt6::Quick
+        Qt6::QuickControls2
+        Qt6::Svg
+        Qt6::Test
+        Qt6::QuickTest
+)
+
+lcc_apply_compiler_options(tst_launcher_window)
+
+add_custom_command(TARGET tst_launcher_window POST_BUILD
+    COMMAND "${LCC_WINDEPLOYQT_EXECUTABLE}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
+        --no-translations
+        --no-system-d3d-compiler
+        --no-opengl-sw
+        --qmldir "${CMAKE_SOURCE_DIR}/src/ui/qml"
+        --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/qml"
+        "$<TARGET_FILE:tst_launcher_window>"
+    COMMENT "Deploying Qt 6.12.1 runtime DLLs and QML imports for tst_launcher_window"
+)
+
+add_test(
+    NAME tst_launcher_window
+    COMMAND tst_launcher_window -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_launcher_window.qml"
+)

@@ -38,6 +38,8 @@ Window {
         ? storageAnalyzerViewModel : null
     readonly property var activeOptimizerViewModel: (typeof optimizerViewModel !== "undefined" && optimizerViewModel !== null)
         ? optimizerViewModel : null
+    readonly property var activeLauncherViewModel: (typeof launcherViewModel !== "undefined" && launcherViewModel !== null)
+        ? launcherViewModel : null
     readonly property var activeConfirmDialogBridge: (typeof confirmDialogBridge !== "undefined" && confirmDialogBridge !== null)
         ? confirmDialogBridge : null
 
@@ -47,6 +49,7 @@ Window {
     readonly property alias hardwarePageView: hardwarePageItem
     readonly property alias processesPageView: processesPageItem
     readonly property alias optimizerPageView: optimizerPageItem
+    readonly property alias launcherWindowView: launcherWindowItem
 
     readonly property int titlebarHeight: titleBar.titlebarHeight
     readonly property bool reducedMotion: Theme.reducedMotion
@@ -71,8 +74,12 @@ Window {
 
     function triggerCommandPalette() {
         commandPaletteTriggerCount += 1
+        if (root.activeLauncherViewModel) {
+            root.activeLauncherViewModel.toggleLauncher()
+            return
+        }
         shellToast.title = "Command Palette"
-        shellToast.detail = "App Launcher (Ctrl+K) arrives in Phase 7."
+        shellToast.detail = "App Launcher service is unavailable in isolated shell preview."
         shellToast.variant = "info"
         shellToast.open = true
     }
@@ -424,13 +431,16 @@ Window {
                                 if (root.currentRouteId === "hardware") {
                                     return "Standard User"
                                 }
+                                if (root.currentRouteId === "settings") {
+                                    return "Launcher & Prefs"
+                                }
                                 return "Shell Preview"
                             }
                             variant: {
                                 if (root.currentRouteId === "dashboard") {
                                     return "ok"
                                 }
-                                if (root.currentRouteId === "hardware") {
+                                if (root.currentRouteId === "hardware" || root.currentRouteId === "settings") {
                                     return "info"
                                 }
                                 return "neutral"
@@ -453,11 +463,20 @@ Window {
                         hardwareViewModel: root.activeHardwareViewModel
                     }
 
-                    // Clean route placeholder card for upcoming modules (LCC-014..LCC-027;
+                    CustomCommandsSection {
+                        id: settingsCustomCommands
+                        visible: root.currentRouteId === "settings"
+                        width: parent.width
+                        launcherViewModel: root.activeLauncherViewModel
+                    }
+
+                    // Clean route placeholder card for upcoming modules (LCC-023..LCC-027;
                     // zero fabricated hardware/process/gaming telemetry).
                     LccCard {
                         id: placeholderCard
-                        visible: root.currentRouteId !== "dashboard" && root.currentRouteId !== "hardware"
+                        visible: root.currentRouteId !== "dashboard"
+                            && root.currentRouteId !== "hardware"
+                            && root.currentRouteId !== "settings"
                         width: parent.width
 
                         LccEmptyState {
@@ -523,7 +542,13 @@ Window {
         }
     }
 
-    // Non-blocking shell notification toast (used by Ctrl+K hook)
+    // Pre-warmed floating Command Palette window (LCC-022; < 50 ms open latency)
+    LauncherWindow {
+        id: launcherWindowItem
+        launcherViewModel: root.activeLauncherViewModel
+    }
+
+    // Non-blocking shell notification toast (used by Ctrl+K fallback)
     LccToast {
         id: shellToast
         anchors.right: parent.right
