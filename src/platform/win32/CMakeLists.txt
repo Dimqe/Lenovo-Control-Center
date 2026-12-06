@@ -34,6 +34,14 @@ add_library(lcc_platform_win32 STATIC
     WindowsSettingsAdapter.cpp
     AppxAdapter.hpp
     AppxAdapter.cpp
+    HotkeyWin32.hpp
+    HotkeyWin32.cpp
+    ShellIconCache.hpp
+    ShellIconCache.cpp
+    InstalledAppsProvider.hpp
+    InstalledAppsProvider.cpp
+    WindowsSearchProvider.hpp
+    WindowsSearchProvider.cpp
 )
 
 add_library(lcc::platform_win32 ALIAS lcc_platform_win32)
@@ -53,6 +61,7 @@ target_link_libraries(lcc_platform_win32
         lcc::hardware
         lcc::processes
         lcc::optimizer
+        lcc::launcher
         Qt6::Core
         Qt6::Gui
         Qt6::Quick

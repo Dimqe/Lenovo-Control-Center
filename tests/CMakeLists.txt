@@ -1057,3 +1057,37 @@ add_test(
     NAME tst_optimizer_page
     COMMAND tst_optimizer_page -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_optimizer_page.qml"
 )
+
+add_executable(test_launcher_ranker
+    unit/test_launcher_ranker.cpp
+)
+
+target_include_directories(test_launcher_ranker
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_launcher_ranker
+    PRIVATE
+        lcc::platform_win32
+        lcc::launcher
+        lcc::core
+        Qt6::Core
+        Qt6::Gui
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_launcher_ranker)
+
+add_custom_command(TARGET test_launcher_ranker POST_BUILD
+    COMMAND "${LCC_WINDEPLOYQT_EXECUTABLE}"
+        $<IF:$<CONFIG:Debug>,--debug,--release>
+        --no-translations
+        --no-system-d3d-compiler
+        --no-opengl-sw
+        "$<TARGET_FILE:test_launcher_ranker>"
+    COMMENT "Deploying Qt 6.12.1 runtime DLLs for test_launcher_ranker"
+)
+
+gtest_discover_tests(test_launcher_ranker)

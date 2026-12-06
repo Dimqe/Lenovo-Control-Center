@@ -99,7 +99,7 @@ flowchart TD
 
 ### Phase 7: App Launcher (`LCC-021` – `LCC-022`)
 - **Мета:** Глобальний хоткей `Ctrl+Shift+Space` (змінний) + `Ctrl+K`, індекс програм/файлів/команд, дисковий кеш іконок, Fuzzy/Frecency ранкер та пре-прогрітий `LauncherWindow.qml`.
-- **Завдання:** `LCC-021` (Neon High), `LCC-022` (Carbon High).
+- **Завдання:** `LCC-021` (`DONE` — Neon High — `HotkeyManager`, `ILauncherProvider`, `ShellIconCache`, Fuzzy/Frecency Ranker та `LauncherService`), `LCC-022` (Carbon High).
 - **Критерії готовності:** Відкриття вікна `< 50 ms`, запит пошуку по 5000+ елементах `< 15 ms`.
 
 ### Phase 8: Automation Engine (`LCC-023` – `LCC-024`)
