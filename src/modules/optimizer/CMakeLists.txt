@@ -5,6 +5,8 @@ add_library(lcc_optimizer STATIC
     CleanerService.cpp
     StartupService.hpp
     StartupService.cpp
+    StorageAnalyzerService.hpp
+    StorageAnalyzerService.cpp
 )
 
 add_library(lcc::optimizer ALIAS lcc_optimizer)

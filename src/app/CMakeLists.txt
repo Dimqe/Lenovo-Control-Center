@@ -21,6 +21,8 @@ add_library(lcc_app_lib STATIC
     ProcessViewModel.cpp
     StartupViewModel.hpp
     StartupViewModel.cpp
+    StorageAnalyzerViewModel.hpp
+    StorageAnalyzerViewModel.cpp
     TrayController.hpp
     TrayController.cpp
     LccSvgIconProvider.hpp

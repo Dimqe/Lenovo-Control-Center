@@ -27,7 +27,7 @@
 | `LCC-016` | Віртуалізована `ProcessTableModel`, інспектор та UI сторінка | Phase 5 | Carbon High | Середня / Низький | `LCC-005`, `LCC-015` | `DONE (200/200 Debug, 201/201 Release, 201/201 CI /WX; 0 warnings; qmllint 0 warnings on ProcessesPage.qml & ProcessInspectorDrawer.qml; FORBIDDEN_DLLS=NONE; Release --smoke-exit code 0; 3/3 test_process_model + 2/2 tst_processes_page)` |
 | `LCC-017` | Startup Manager (`HKCU`/`HKLM`, `StartupApproved`, Tasks) + UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008` | `DONE (207/207 Debug, 208/208 Release, 208/208 CI /WX; 0 warnings; qmllint 0 warnings on StartupTab.qml; FORBIDDEN_DLLS=NONE; Release --smoke-exit code 0; 6/6 test_startup_service incl. live Win11 enumerate + isolated HKCU REG_BINARY round-trip + 2/2 tst_startup_tab; live elevated HKLM/CommonStartup UAC mutation UNVERIFIED — manual QA)` |
 | `LCC-018` | Safe Temp Cleaner (allowlist, Dry-Run, Кошик, Helper) + UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008` | `DONE (Core/Win32/Helper — UI integration deferred to LCC-020; 212/212 Debug, 213/213 Release, 213/213 CI /WX; 0 warnings; 5/5 test_cleaner_policy incl. live Win32 NTFS scan + TOCTOU guard + locked-file partial_success; live elevated %SystemRoot%\Temp UAC purge UNVERIFIED — manual QA)` |
-| `LCC-019` | Багатопотоковий NTFS-безпечний Storage Analyzer + UI | Phase 6 | Neon High | Висока / Середній | `LCC-005` | `TODO` |
+| `LCC-019` | Багатопотоковий NTFS-безпечний Storage Analyzer + UI | Phase 6 | Neon High | Висока / Середній | `LCC-005` | `DONE (218/218 Debug, 219/219 Release, 219/219 CI /WX; 0 warnings; qmllint 0 warnings on StorageTab.qml; FORBIDDEN_DLLS=NONE; Release --smoke-exit code 0; 6/6 test_storage_scanner incl. live Win32 NTFS junction-cycle protection + <100ms cancellation)` |
 | `LCC-020` | Curated Settings Engine, Bloatware Detector & Optimizer Hub UI | Phase 6 | Carbon High | Середня / Середній | `LCC-008`, `LCC-017`, `LCC-018`, `LCC-019` | `TODO` |
 | `LCC-021` | `HotkeyManager`, `ILauncherProvider` та Fuzzy/Frecency Ranker | Phase 7 | Neon High | Висока / Середній | `LCC-002`, `LCC-003` | `TODO` |
 | `LCC-022` | Попередньо прогрітий `LauncherWindow.qml` (`< 50ms`) | Phase 7 | Carbon High | Середня / Низький | `LCC-004`, `LCC-021` | `TODO` |
@@ -380,7 +380,11 @@
   3. `AlreadyRunning` lock + миттєве скасування через `std::stop_token` (`< 100 ms`).
   4. `StorageTab.qml` з Drill-Down навігацією та "Відкрити у Провіднику".
 - **Критерії приймання:** Відсутність зациклень на junctions і примусових завантажень OneDrive.
-- **Тести:** `test_storage_scanner.cpp`.
+- **Тести:** `tests/unit/test_storage_scanner.cpp` (6 тестів: `StorageScannerPolicyTest` — валідація шляхів/traversal/containment, сортування/відсотки/drill-down/breadcrumbs; `StorageAnalyzerServiceTest` — `AlreadyRunning` lock + скасування `< 100 ms` + `openInExplorer` валідація; `StorageScannerWin32Test` — бітові маски `FILE_ATTRIBUTE_REPARSE_POINT` і `FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS`/`RECALL_ON_OPEN`/`OFFLINE`; `StorageScannerWin32LiveTest` — живий Win32 NTFS-скан із реальним циклічним NTFS junction, блокування прямого сканування/відкриття junction, жива інвентаризація томів під `asInvoker` і миттєве скасування).
+- **Результат реалізації (`DONE`):**
+  - **Файли реалізації:** `src/modules/optimizer/StorageAnalyzerService.{hpp,cpp}`, `src/platform/win32/StorageScannerWin32.{hpp,cpp}`, `src/app/StorageAnalyzerViewModel.{hpp,cpp}`, `src/ui/qml/Pages/Optimizer/StorageTab.qml` (+ оновлення локальних `CMakeLists.txt`).
+  - **Збірка та CTest:** `windows-msvc-debug` — `218/218`, `windows-msvc-release` — `219/219`, `windows-msvc-ci` (`/WX`) — `219/219`; `0` попереджень компілятора; `qmllint` — `0` попереджень для `StorageTab.qml`; Release `--smoke-exit` код `0`; `FORBIDDEN_DLLS=NONE`.
+  - **Примітка:** Інтеграція вкладки `StorageTab.qml` у спільний хаб `OptimizerPage.qml` виконується в `LCC-020`; жива перевірка на реальному хмарному томі OneDrive Files On-Demand залишається в ручному QA.
 
 ### `LCC-020` — Curated Settings Engine, Bloatware Detector & Optimizer Hub UI
 - **Фаза:** Phase 6 | **Модель:** `Carbon High`

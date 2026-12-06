@@ -51,6 +51,7 @@ qt_add_qml_module(lcc_ui_pages
         qml/Pages/ProcessesPage.qml
         qml/Pages/Processes/ProcessInspectorDrawer.qml
         qml/Pages/Optimizer/StartupTab.qml
+        qml/Pages/Optimizer/StorageTab.qml
 )
 
 target_link_libraries(lcc_ui_pages

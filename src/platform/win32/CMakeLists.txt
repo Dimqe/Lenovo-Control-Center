@@ -26,6 +26,8 @@ add_library(lcc_platform_win32 STATIC
     ProcessWin32Adapter.cpp
     StartupWin32Adapter.hpp
     StartupWin32Adapter.cpp
+    StorageScannerWin32.hpp
+    StorageScannerWin32.cpp
     TempCleanerWin32.hpp
     TempCleanerWin32.cpp
 )

@@ -957,3 +957,25 @@ target_link_libraries(test_cleaner_policy
 lcc_apply_compiler_options(test_cleaner_policy)
 
 gtest_discover_tests(test_cleaner_policy)
+
+add_executable(test_storage_scanner
+    unit/test_storage_scanner.cpp
+)
+
+target_include_directories(test_storage_scanner
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_storage_scanner
+    PRIVATE
+        lcc::platform_win32
+        lcc::optimizer
+        lcc::core
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_storage_scanner)
+
+gtest_discover_tests(test_storage_scanner)
