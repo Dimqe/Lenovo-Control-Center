@@ -5,6 +5,8 @@ add_library(lcc_app_lib STATIC
     AppController.cpp
     AuditViewModel.hpp
     AuditViewModel.cpp
+    CleanerViewModel.hpp
+    CleanerViewModel.cpp
     ConfirmDialogBridge.hpp
     ConfirmDialogBridge.cpp
     DashboardViewModel.hpp
@@ -13,6 +15,8 @@ add_library(lcc_app_lib STATIC
     HardwareViewModel.cpp
     NavigationController.hpp
     NavigationController.cpp
+    OptimizerViewModel.hpp
+    OptimizerViewModel.cpp
     ProcessSortFilterProxyModel.hpp
     ProcessSortFilterProxyModel.cpp
     ProcessTableModel.hpp

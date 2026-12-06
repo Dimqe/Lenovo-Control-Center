@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "protectedPatterns": [
+    { "id": "protect.store", "match": "microsoft.windowsstore", "reason": "Microsoft Store core component" },
+    { "id": "protect.store_purchase", "match": "microsoft.storepurchaseapp", "reason": "Microsoft Store licensing component" },
+    { "id": "protect.desktop_app_installer", "match": "microsoft.desktopappinstaller", "reason": "Windows App Installer / winget runtime" },
+    { "id": "protect.webview2", "match": "webview2", "reason": "Microsoft Edge WebView2 Runtime" },
+    { "id": "protect.edge_core", "match": "microsoftedge", "reason": "Windows WebView/Edge system runtime" },
+    { "id": "protect.dotnet", "match": ".net", "reason": "Microsoft .NET Runtime" },
+    { "id": "protect.windows_desktop_runtime", "match": "windowsdesktop", "reason": ".NET Windows Desktop Runtime" },
+    { "id": "protect.vcpp", "match": "visual c++", "reason": "Microsoft Visual C++ Redistributable" },
+    { "id": "protect.vclibs", "match": "microsoft.vclibs", "reason": "UWP Visual C++ Runtime Library" },
+    { "id": "protect.winappruntime", "match": "windowsappruntime", "reason": "Windows App SDK Runtime" },
+    { "id": "protect.ui_xaml", "match": "microsoft.ui.xaml", "reason": "Windows UI XAML Framework" },
+    { "id": "protect.defender", "match": "defender", "reason": "Windows Security / Defender component" },
+    { "id": "protect.sechealth", "match": "sechealthui", "reason": "Windows Security Health UI" },
+    { "id": "protect.securityhealth", "match": "securityhealth", "reason": "Windows Security Health component" },
+    { "id": "protect.shell_experience", "match": "shellexperiencehost", "reason": "Windows Shell Experience Host" },
+    { "id": "protect.start_menu", "match": "startmenuexperiencehost", "reason": "Windows Start Menu Host" },
+    { "id": "protect.nvidia_driver", "match": "nvidia", "reason": "NVIDIA Graphics / System Driver" },
+    { "id": "protect.amd_driver", "match": "amd ", "reason": "AMD Chipset / Graphics Driver" },
+    { "id": "protect.intel_driver", "match": "intel(", "reason": "Intel System / Graphics Driver" },
+    { "id": "protect.realtek_driver", "match": "realtek", "reason": "Realtek Audio / Network Driver" },
+    { "id": "protect.legion_cc", "match": "legion control center", "reason": "Legion Control Center application" }
+  ],
+  "bloatwareRules": [
+    { "id": "bloat.bing_news", "match": "microsoft.bingnews", "reason": "Pre-installed Microsoft News feed app" },
+    { "id": "bloat.bing_weather", "match": "microsoft.bingweather", "reason": "Pre-installed MSN Weather app" },
+    { "id": "bloat.solitaire", "match": "microsoft.microsoftsolitairecollection", "reason": "Pre-installed ad-supported Solitaire game" },
+    { "id": "bloat.getstarted", "match": "microsoft.getstarted", "reason": "Windows Tips / Get Started promotional app" },
+    { "id": "bloat.clipchamp", "match": "clipchamp.clipchamp", "reason": "Pre-installed Clipchamp video editor" },
+    { "id": "bloat.candy_crush", "match": "candycrush", "reason": "Pre-installed third-party promotional game" },
+    { "id": "bloat.disney", "match": "disney.", "reason": "Pre-installed streaming promotional stub" },
+    { "id": "bloat.tiktok", "match": "bytedancep", "reason": "Pre-installed TikTok promotional app" },
+    { "id": "bloat.mcafee", "match": "mcafee", "reason": "OEM pre-installed trial antivirus bundle" },
+    { "id": "bloat.officehub", "match": "microsoft.microsoftofficehub", "reason": "Pre-installed Microsoft 365 promotional hub" },
+    { "id": "bloat.people", "match": "microsoft.people", "reason": "Legacy People integration app" },
+    { "id": "bloat.mixed_reality", "match": "microsoft.mixedreality.portal", "reason": "Deprecated Mixed Reality Portal" }
+  ],
+  "optionalRules": [
+    { "id": "opt.feedback_hub", "match": "microsoft.windowsfeedbackhub", "reason": "Optional Windows Feedback Hub" },
+    { "id": "opt.maps", "match": "microsoft.windowsmaps", "reason": "Optional Windows Maps application" },
+    { "id": "opt.your_phone", "match": "microsoft.yourphone", "reason": "Optional Phone Link companion app" },
+    { "id": "opt.alarms", "match": "microsoft.windowsalarms", "reason": "Optional Windows Clock & Alarms app" },
+    { "id": "opt.sound_recorder", "match": "microsoft.windowssoundrecorder", "reason": "Optional Windows Sound Recorder" },
+    { "id": "opt.sticky_notes", "match": "microsoft.microsoftstickynotes", "reason": "Optional Microsoft Sticky Notes" },
+    { "id": "opt.todos", "match": "microsoft.todos", "reason": "Optional Microsoft To Do app" },
+    { "id": "opt.zune_video", "match": "microsoft.zunevideo", "reason": "Optional Movies & TV player" },
+    { "id": "opt.zune_music", "match": "microsoft.zunemusic", "reason": "Optional Media Player / Groove app" }
+  ]
+}

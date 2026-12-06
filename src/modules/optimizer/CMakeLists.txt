@@ -1,8 +1,12 @@
 find_package(nlohmann_json CONFIG REQUIRED)
 
 add_library(lcc_optimizer STATIC
+    BloatwareDetector.hpp
+    BloatwareDetector.cpp
     CleanerService.hpp
     CleanerService.cpp
+    SettingsEngine.hpp
+    SettingsEngine.cpp
     StartupService.hpp
     StartupService.cpp
     StorageAnalyzerService.hpp

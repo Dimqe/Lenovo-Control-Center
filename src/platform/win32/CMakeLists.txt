@@ -30,6 +30,10 @@ add_library(lcc_platform_win32 STATIC
     StorageScannerWin32.cpp
     TempCleanerWin32.hpp
     TempCleanerWin32.cpp
+    WindowsSettingsAdapter.hpp
+    WindowsSettingsAdapter.cpp
+    AppxAdapter.hpp
+    AppxAdapter.cpp
 )
 
 add_library(lcc::platform_win32 ALIAS lcc_platform_win32)
@@ -66,6 +70,7 @@ target_link_libraries(lcc_platform_win32
         user32
         shell32
         wintrust
+        runtimeobject
 )
 
 lcc_apply_compiler_options(lcc_platform_win32)

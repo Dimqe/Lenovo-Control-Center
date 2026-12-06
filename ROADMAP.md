@@ -94,7 +94,7 @@ flowchart TD
 
 ### Phase 6: Optimizer (`LCC-017` – `LCC-020`)
 - **Мета:** Реалізувати всі 5 підмодулів оптимізації з Dry-Run, Diff-Preview, Reparse/Recall-захистом, concurrency lock (`AlreadyRunning`) та перевіркою Rollback.
-- **Завдання:** `LCC-017` (`DONE` — Carbon High — Startup), `LCC-018` (`DONE` — Carbon High — Cleaner, без UI; UI в `LCC-020`), `LCC-019` (`DONE` — Neon High — NTFS Storage Analyzer + `StorageTab.qml`), `LCC-020` (Carbon High — Settings Engine, Bloatware Detector та інтеграція 5 вкладок у `OptimizerPage.qml`, залежить від `LCC-008`, `LCC-017`, `LCC-018`, `LCC-019`).
+- **Завдання:** `LCC-017` (`DONE` — Carbon High — Startup), `LCC-018` (`DONE` — Carbon High — Cleaner, UI інтегровано в `LCC-020`), `LCC-019` (`DONE` — Neon High — NTFS Storage Analyzer + `StorageTab.qml`), `LCC-020` (`DONE` — Settings Engine, Bloatware Detector та інтеграція 5 вкладок у `OptimizerPage.qml`).
 - **Критерії готовності:** Негативні тести symlink/allowlist/rollback-conflict зелені; усі 5 вкладок працюють у `OptimizerPage.qml`.
 
 ### Phase 7: App Launcher (`LCC-021` – `LCC-022`)

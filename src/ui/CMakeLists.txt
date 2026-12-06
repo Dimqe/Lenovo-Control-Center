@@ -48,10 +48,14 @@ qt_add_qml_module(lcc_ui_pages
         qml/Pages/AuditPage.qml
         qml/Pages/DashboardPage.qml
         qml/Pages/HardwarePage.qml
+        qml/Pages/OptimizerPage.qml
         qml/Pages/ProcessesPage.qml
         qml/Pages/Processes/ProcessInspectorDrawer.qml
         qml/Pages/Optimizer/StartupTab.qml
+        qml/Pages/Optimizer/CleanerTab.qml
         qml/Pages/Optimizer/StorageTab.qml
+        qml/Pages/Optimizer/SettingsTab.qml
+        qml/Pages/Optimizer/BloatwareTab.qml
 )
 
 target_link_libraries(lcc_ui_pages

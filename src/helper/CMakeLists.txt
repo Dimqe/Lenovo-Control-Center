@@ -11,6 +11,8 @@ add_library(lcc_helper_lib STATIC
     handlers/StartupHandler.cpp
     handlers/TempCleanerHandler.hpp
     handlers/TempCleanerHandler.cpp
+    handlers/MachineSettingsHandler.hpp
+    handlers/MachineSettingsHandler.cpp
 )
 
 add_library(lcc::helper_lib ALIAS lcc_helper_lib)

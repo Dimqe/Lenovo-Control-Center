@@ -1,5 +1,9 @@
 #include "AppController.hpp"
+#include "AppxAdapter.hpp"
 #include "AuditViewModel.hpp"
+#include "BloatwareDetector.hpp"
+#include "CleanerService.hpp"
+#include "CleanerViewModel.hpp"
 #include "ConfirmDialogBridge.hpp"
 #include "CpuTopologyReader.hpp"
 #include "DashboardViewModel.hpp"
@@ -9,20 +13,28 @@
 #include "LenovoWmiReader.hpp"
 #include "NavigationController.hpp"
 #include "NvmlGpuProvider.hpp"
+#include "OptimizerViewModel.hpp"
 #include "ProcessSnapshotService.hpp"
 #include "ProcessViewModel.hpp"
 #include "ProcessWin32Adapter.hpp"
 #include "ProtectedProcessGuard.hpp"
+#include "SettingsEngine.hpp"
 #include "SingleInstanceGuard.hpp"
 #include "SmbiosReader.hpp"
 #include "StartupService.hpp"
 #include "StartupViewModel.hpp"
 #include "StartupWin32Adapter.hpp"
+#include "StorageAnalyzerService.hpp"
+#include "StorageAnalyzerViewModel.hpp"
 #include "StorageInfoProvider.hpp"
+#include "StorageScannerWin32.hpp"
 #include "TelemetryHub.hpp"
+#include "TempCleanerWin32.hpp"
 #include "TrustVerifierCache.hpp"
 #include "WinApiTelemetryProvider.hpp"
+#include "WindowsSettingsAdapter.hpp"
 
+#include "lcc/services/ActionCoordinator.hpp"
 #include "lcc/services/Logger.hpp"
 #include "lcc/services/RollbackEngine.hpp"
 
@@ -185,6 +197,8 @@ int main(int argc, char* argv[]) {
         processViewModel->startPolling();
     }
 
+    auto actionCoordinator = std::make_shared<lcc::ActionCoordinator>(auditRepoAlias, eventBusAlias);
+
     auto startupAdapter = std::make_shared<lcc::platform::win32::StartupWin32Adapter>();
     auto startupService = std::make_shared<lcc::optimizer::StartupService>(
         startupAdapter,
@@ -195,18 +209,80 @@ int main(int argc, char* argv[]) {
     auto startupViewModel = std::make_unique<lcc::app::StartupViewModel>(
         startupService,
         &confirmDialogBridge);
+
+    auto cleanerAdapter = std::make_shared<lcc::platform::win32::TempCleanerWin32>();
+    auto cleanerService = std::make_shared<lcc::optimizer::CleanerService>(
+        cleanerAdapter,
+        nullptr,
+        actionCoordinator,
+        auditRepoAlias);
+    (void)rollbackEngine->registerHandler(
+        std::make_shared<lcc::optimizer::CleanerRollbackHandler>(cleanerAdapter));
+    auto cleanerViewModel = std::make_unique<lcc::app::CleanerViewModel>(
+        cleanerService,
+        &confirmDialogBridge);
+
+    auto storageScannerAdapter = std::make_shared<lcc::platform::win32::StorageScannerWin32>();
+    auto storageAnalyzerService = std::make_shared<lcc::optimizer::StorageAnalyzerService>(
+        storageScannerAdapter);
+    auto storageAnalyzerViewModel = std::make_unique<lcc::app::StorageAnalyzerViewModel>(
+        storageAnalyzerService);
+
+    auto settingsAdapter = std::make_shared<lcc::platform::win32::WindowsSettingsAdapter>();
+    auto settingsEngine = std::make_shared<lcc::optimizer::SettingsEngine>(
+        settingsAdapter,
+        nullptr,
+        actionCoordinator,
+        auditRepoAlias);
+    (void)rollbackEngine->registerHandler(
+        std::make_shared<lcc::optimizer::SettingsRollbackHandler>(settingsAdapter, nullptr));
+
+    auto appxAdapter = std::make_shared<lcc::platform::win32::AppxAdapter>();
+    auto bloatwareDetector = std::make_shared<lcc::optimizer::BloatwareDetector>(
+        appxAdapter,
+        lcc::optimizer::defaultBloatwareRuleSet(),
+        actionCoordinator,
+        auditRepoAlias);
+    auto optimizerViewModel = std::make_unique<lcc::app::OptimizerViewModel>(
+        settingsEngine,
+        bloatwareDetector,
+        &confirmDialogBridge);
+
     if (!smokeExit) {
         startupViewModel->refresh();
+        storageAnalyzerViewModel->refreshVolumes();
+        optimizerViewModel->refreshSettings();
     }
 
     const auto teardownAppViewModels = [&]() {
         confirmDialogBridge.cancelActive();
+        if (optimizerViewModel) {
+            optimizerViewModel->shutdown();
+            optimizerViewModel.reset();
+        }
+        bloatwareDetector.reset();
+        appxAdapter.reset();
+        settingsEngine.reset();
+        settingsAdapter.reset();
+        if (storageAnalyzerViewModel) {
+            storageAnalyzerViewModel->shutdown();
+            storageAnalyzerViewModel.reset();
+        }
+        storageAnalyzerService.reset();
+        storageScannerAdapter.reset();
+        if (cleanerViewModel) {
+            cleanerViewModel->shutdown();
+            cleanerViewModel.reset();
+        }
+        cleanerService.reset();
+        cleanerAdapter.reset();
         if (startupViewModel) {
             startupViewModel->shutdown();
             startupViewModel.reset();
         }
         startupService.reset();
         startupAdapter.reset();
+        actionCoordinator.reset();
         if (processViewModel) {
             processViewModel->shutdown();
             processViewModel.reset();
@@ -251,6 +327,9 @@ int main(int argc, char* argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("hardwareViewModel"), hardwareViewModel.get());
     engine.rootContext()->setContextProperty(QStringLiteral("processViewModel"), processViewModel.get());
     engine.rootContext()->setContextProperty(QStringLiteral("startupViewModel"), startupViewModel.get());
+    engine.rootContext()->setContextProperty(QStringLiteral("cleanerViewModel"), cleanerViewModel.get());
+    engine.rootContext()->setContextProperty(QStringLiteral("storageAnalyzerViewModel"), storageAnalyzerViewModel.get());
+    engine.rootContext()->setContextProperty(QStringLiteral("optimizerViewModel"), optimizerViewModel.get());
 
     QQuickWindow* mainWindow = nullptr;
     QObject::connect(

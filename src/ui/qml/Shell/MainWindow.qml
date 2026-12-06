@@ -32,6 +32,12 @@ Window {
         ? processViewModel : null
     readonly property var activeStartupViewModel: (typeof startupViewModel !== "undefined" && startupViewModel !== null)
         ? startupViewModel : null
+    readonly property var activeCleanerViewModel: (typeof cleanerViewModel !== "undefined" && cleanerViewModel !== null)
+        ? cleanerViewModel : null
+    readonly property var activeStorageAnalyzerViewModel: (typeof storageAnalyzerViewModel !== "undefined" && storageAnalyzerViewModel !== null)
+        ? storageAnalyzerViewModel : null
+    readonly property var activeOptimizerViewModel: (typeof optimizerViewModel !== "undefined" && optimizerViewModel !== null)
+        ? optimizerViewModel : null
     readonly property var activeConfirmDialogBridge: (typeof confirmDialogBridge !== "undefined" && confirmDialogBridge !== null)
         ? confirmDialogBridge : null
 
@@ -40,7 +46,7 @@ Window {
     readonly property alias dashboardPageView: dashboardPageItem
     readonly property alias hardwarePageView: hardwarePageItem
     readonly property alias processesPageView: processesPageItem
-    readonly property alias startupTabView: startupTabItem
+    readonly property alias optimizerPageView: optimizerPageItem
 
     readonly property int titlebarHeight: titleBar.titlebarHeight
     readonly property bool reducedMotion: Theme.reducedMotion
@@ -281,7 +287,7 @@ Window {
                 }
             }
 
-            // Optimizer route hosts StartupTab (full 5-tab OptimizerPage arrives in LCC-020).
+            // Optimizer route hosts unified 5-tab OptimizerPage (LCC-020).
             Item {
                 id: optimizerWorkspace
                 visible: root.currentRouteId === "optimizer"
@@ -335,19 +341,22 @@ Window {
                         id: optimizerRouteBadge
                         anchors.right: parent.right
                         anchors.top: parent.top
-                        text: "Startup Manager"
+                        text: "Optimizer Hub"
                         variant: "info"
                     }
                 }
 
-                StartupTab {
-                    id: startupTabItem
+                OptimizerPage {
+                    id: optimizerPageItem
                     anchors.top: optimizerRouteHeader.bottom
                     anchors.topMargin: Theme.space4
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
+                    optimizerViewModel: root.activeOptimizerViewModel
                     startupViewModel: root.activeStartupViewModel
+                    cleanerViewModel: root.activeCleanerViewModel
+                    storageViewModel: root.activeStorageAnalyzerViewModel
                 }
             }
 
