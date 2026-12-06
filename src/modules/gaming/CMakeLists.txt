@@ -6,6 +6,10 @@ add_library(lcc_gaming STATIC
     SteamLibraryParser.cpp
     EpicManifestParser.hpp
     EpicManifestParser.cpp
+    PresentMonProvider.hpp
+    PresentMonProvider.cpp
+    SessionStatsService.hpp
+    SessionStatsService.cpp
     GameDetector.hpp
     GameDetector.cpp
     GameProfileLifecycle.hpp

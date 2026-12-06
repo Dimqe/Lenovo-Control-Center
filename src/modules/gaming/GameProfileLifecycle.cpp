@@ -1162,7 +1162,9 @@ Result<RecoveryReport> GameProfileLifecycle::recoverOnStartup() {
     }
 
     // Scenario 6: close any unfinished `game_sessions` rows with `interrupted = 1`
-    auto closedRes = deps_.snapshotStore->closeInterruptedGameSessions(latestKnownTimestampMs);
+    Result<size_t> closedRes = deps_.sessionAnalytics
+        ? deps_.sessionAnalytics->recoverInterruptedSessions(latestKnownTimestampMs)
+        : deps_.snapshotStore->closeInterruptedGameSessions(latestKnownTimestampMs);
     if (closedRes) {
         combined.interruptedSessionsClosed = closedRes.value();
         if (combined.interruptedSessionsClosed > 0u) {
@@ -1179,6 +1181,13 @@ Result<RecoveryReport> GameProfileLifecycle::recoverOnStartup() {
 
 Result<void> GameProfileLifecycle::onGameEvent(const GameSessionEvent& event) {
     std::optional<std::pair<bool, HudConfig>> hudNotification;
+    struct AnalyticsAction {
+        enum class Kind { None, Begin, End } kind{Kind::None};
+        GameEntry game;
+        uint32_t rootPid{0};
+        std::string profileId;
+        int64_t utcMs{0};
+    } analyticsAction;
     Result<void> outcome = Result<void>::ok();
 
     {
@@ -1212,9 +1221,15 @@ Result<void> GameProfileLifecycle::onGameEvent(const GameSessionEvent& event) {
                 resolvedProfile = defaultProfile_;
             }
             if (!resolvedProfile.has_value()) {
-                // No gaming profile configured for this game and no default profile: no-op
-                return Result<void>::ok();
-            }
+                // No gaming profile configured: still record session analytics if attached
+                if (deps_.sessionAnalytics) {
+                    analyticsAction.kind = AnalyticsAction::Kind::Begin;
+                    analyticsAction.game = event.game;
+                    analyticsAction.rootPid = event.rootPid;
+                    analyticsAction.profileId.clear();
+                    analyticsAction.utcMs = (event.utcTimestampMs > 0) ? event.utcTimestampMs : nowUtcMs();
+                }
+            } else {
 
             const GamingProfileConfig& profile = *resolvedProfile;
             const bool isFirstGame = sessionStack_.empty();
@@ -1318,69 +1333,102 @@ Result<void> GameProfileLifecycle::onGameEvent(const GameSessionEvent& event) {
 
                 hudNotification = std::make_pair(profile.hud.enabled, profile.hud);
             }
+
+            if (deps_.sessionAnalytics) {
+                analyticsAction.kind = AnalyticsAction::Kind::Begin;
+                analyticsAction.game = event.game;
+                analyticsAction.rootPid = event.rootPid;
+                analyticsAction.profileId = profile.profileId;
+                analyticsAction.utcMs = (event.utcTimestampMs > 0) ? event.utcTimestampMs : nowUtcMs();
+            }
+            } // end resolvedProfile
         } else {
             // GameSessionEventType::Exited
+            if (deps_.sessionAnalytics) {
+                analyticsAction.kind = AnalyticsAction::Kind::End;
+                analyticsAction.game = event.game;
+                analyticsAction.utcMs = (event.utcTimestampMs > 0) ? event.utcTimestampMs : nowUtcMs();
+            }
+
             auto it = std::find_if(
                 sessionStack_.begin(),
                 sessionStack_.end(),
                 [&](const ActiveGameFrame& f) { return f.game.id == event.game.id; });
-            if (it == sessionStack_.end()) {
-                return Result<void>::ok();
+            if (it != sessionStack_.end()) {
+                const ActiveGameFrame exitedFrame = *it;
+                sessionStack_.erase(it);
+
+                if (sessionStack_.empty()) {
+                    // Transition 1 -> 0: full VerifyFirst restoration to desktop baseline!
+                    if (activeSnapshot_.has_value()) {
+                        const PreGameSnapshotRecord snap = *activeSnapshot_;
+                        RecoveryReport report = restoreSnapshotLocked(snap, false);
+                        lastRecoveryReport_ = report;
+
+                        recordAuditBestEffort(
+                            "gaming.profile_restore",
+                            event.game.id,
+                            serializeSnapshotValues(snap.appliedValues).dump(),
+                            serializeSnapshotValues(snap.capturedValues).dump(),
+                            AuditResult::Success,
+                            "");
+                    }
+                    activeSnapshot_.reset();
+                    effectiveProfile_.reset();
+                    hudNotification = std::make_pair(false, HudConfig{});
+                } else {
+                    // Transition N -> N-1 (N >= 2): DO NOT restore desktop yet; keep ref-counted stack active!
+                    // Restore exited game's process priority if somehow still alive, and re-apply top game's profile.
+                    PreGameSnapshotRecord& snap = *activeSnapshot_;
+                    if (exitedFrame.priorityState.has_value()) {
+                        RecoveryReport tmpReport;
+                        restoreSingleProcessPriorityLocked(*exitedFrame.priorityState, false, tmpReport);
+                        auto& list = snap.appliedValues.processPriorities;
+                        list.erase(
+                            std::remove_if(list.begin(), list.end(), [&](const TrackedProcessPriorityState& s) {
+                                return s.gameId == exitedFrame.game.id;
+                            }),
+                            list.end());
+                    }
+
+                    snap.activeGameIds.clear();
+                    for (const auto& f : sessionStack_) {
+                        snap.activeGameIds.push_back(f.game.id);
+                    }
+
+                    const GamingProfileConfig& topProfile = sessionStack_.back().profile;
+                    std::vector<std::string> warnings;
+                    (void)applyPersistentProfileLocked(topProfile, true, snap.appliedValues, warnings);
+                    effectiveProfile_ = topProfile;
+                    snap.updatedUtcMs = nowUtcMs();
+
+                    if (deps_.snapshotStore && snap.id > 0) {
+                        (void)deps_.snapshotStore->updateSnapshot(snap);
+                    }
+
+                    hudNotification = std::make_pair(topProfile.hud.enabled, topProfile.hud);
+                }
             }
+        }
+    }
 
-            const ActiveGameFrame exitedFrame = *it;
-            sessionStack_.erase(it);
-
-            if (sessionStack_.empty()) {
-                // Transition 1 -> 0: full VerifyFirst restoration to desktop baseline!
-                if (activeSnapshot_.has_value()) {
-                    const PreGameSnapshotRecord snap = *activeSnapshot_;
-                    RecoveryReport report = restoreSnapshotLocked(snap, false);
-                    lastRecoveryReport_ = report;
-
-                    recordAuditBestEffort(
-                        "gaming.profile_restore",
-                        event.game.id,
-                        serializeSnapshotValues(snap.appliedValues).dump(),
-                        serializeSnapshotValues(snap.capturedValues).dump(),
-                        AuditResult::Success,
-                        "");
-                }
-                activeSnapshot_.reset();
-                effectiveProfile_.reset();
-                hudNotification = std::make_pair(false, HudConfig{});
-            } else {
-                // Transition N -> N-1 (N >= 2): DO NOT restore desktop yet; keep ref-counted stack active!
-                // Restore exited game's process priority if somehow still alive, and re-apply top game's profile.
-                PreGameSnapshotRecord& snap = *activeSnapshot_;
-                if (exitedFrame.priorityState.has_value()) {
-                    RecoveryReport tmpReport;
-                    restoreSingleProcessPriorityLocked(*exitedFrame.priorityState, false, tmpReport);
-                    auto& list = snap.appliedValues.processPriorities;
-                    list.erase(
-                        std::remove_if(list.begin(), list.end(), [&](const TrackedProcessPriorityState& s) {
-                            return s.gameId == exitedFrame.game.id;
-                        }),
-                        list.end());
-                }
-
-                snap.activeGameIds.clear();
-                for (const auto& f : sessionStack_) {
-                    snap.activeGameIds.push_back(f.game.id);
-                }
-
-                const GamingProfileConfig& topProfile = sessionStack_.back().profile;
-                std::vector<std::string> warnings;
-                (void)applyPersistentProfileLocked(topProfile, true, snap.appliedValues, warnings);
-                effectiveProfile_ = topProfile;
-                snap.updatedUtcMs = nowUtcMs();
-
-                if (deps_.snapshotStore && snap.id > 0) {
-                    (void)deps_.snapshotStore->updateSnapshot(snap);
-                }
-
-                hudNotification = std::make_pair(topProfile.hud.enabled, topProfile.hud);
+    // Best-effort session analytics lifecycle outside internal mutex (never breaks profile lifecycle)
+    if (deps_.sessionAnalytics) {
+        if (analyticsAction.kind == AnalyticsAction::Kind::Begin) {
+            (void)deps_.sessionAnalytics->beginSession(
+                analyticsAction.game,
+                analyticsAction.rootPid,
+                analyticsAction.profileId,
+                analyticsAction.utcMs);
+            if (deps_.telemetryHub) {
+                deps_.sessionAnalytics->pollActiveSessions(deps_.telemetryHub.get());
             }
+        } else if (analyticsAction.kind == AnalyticsAction::Kind::End &&
+                   deps_.sessionAnalytics->hasActiveSession(analyticsAction.game.id)) {
+            if (deps_.telemetryHub) {
+                deps_.sessionAnalytics->pollActiveSessions(deps_.telemetryHub.get());
+            }
+            (void)deps_.sessionAnalytics->endSession(analyticsAction.game.id, analyticsAction.utcMs, false);
         }
     }
 
@@ -1516,6 +1564,10 @@ Result<RecoveryReport> GameProfileLifecycle::deactivateActiveProfile() {
         effectiveProfile_.reset();
     }
 
+    if (deps_.sessionAnalytics && deps_.sessionAnalytics->activeSessionCount() > 0u) {
+        (void)deps_.sessionAnalytics->endAllActiveSessions(nowUtcMs(), false);
+    }
+
     if (shouldHideHud) {
         notifyHud(false, HudConfig{});
     }
@@ -1548,10 +1600,20 @@ Result<RecoveryReport> GameProfileLifecycle::shutdown() {
         effectiveProfile_.reset();
     }
 
+    if (deps_.sessionAnalytics && deps_.sessionAnalytics->activeSessionCount() > 0u) {
+        (void)deps_.sessionAnalytics->endAllActiveSessions(nowUtcMs(), false);
+    }
+
     if (shouldHideHud) {
         notifyHud(false, HudConfig{});
     }
     return Result<RecoveryReport>::ok(std::move(report));
+}
+
+void GameProfileLifecycle::sampleActiveSessions() {
+    if (deps_.sessionAnalytics) {
+        deps_.sessionAnalytics->pollActiveSessions(deps_.telemetryHub.get());
+    }
 }
 
 bool GameProfileLifecycle::isProfileActive() const noexcept {

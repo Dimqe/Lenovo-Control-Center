@@ -55,7 +55,7 @@ flowchart TD
 | `RS-06` | Read-only схема Lenovo WMI (`LENOVO_GAMEZONE_DATA`) та безпека на не-Lenovo ПК | `LCC-012` (`UNVERIFIED`) |
 | `RS-01` | Драйвер ядра LibreHardwareMonitor (`PawnIO` vs `WinRing0`), сумісність з Win11 HVCI, Defender, античітами та ліцензійні деталі | `LCC-014` — **`UNVERIFIED`** (`PARTIAL (BLOCKED BY RS-01)`): `WinRing0` = **`VERIFIED INCOMPATIBLE`** (`CVE-2020-14979`, Defender/HVCI/античіти), `PawnIO` = **`UNVERIFIED`** (конфлікт FACEIT AC, GPL-2.0-or-later, потребує тесту Win11 HVCI); Opt-In `install`/`start` заблоковано (`docs/research/RS-01-driver-compatibility.md`) |
 | `RS-09` | Зміна дефолтного аудіопристрою Windows 11 (`IPolicyConfig` vs обмеження v1.0 документованим WASAPI volume/mute) | `LCC-023`, `LCC-025` — **`VERIFIED (DECIDED)`** *(для v1.0 затверджено тільки публічний WASAPI — `IMMDeviceEnumerator`, `IAudioEndpointVolume`, `IMMNotificationClient` під `asInvoker` для гучності, mute та моніторингу пристроїв із `VerifyFirst` rollback; зміну стандартного аудіопристрою через недокументований `IPolicyConfig` виключено з v1.0: `0` збігів у Win11 SDK `10.0.26100.0`/`10.0.28000.0`, `IPolicyConfigVista` повертає `E_NOINTERFACE` на Win11 `26300.10075`)* |
-| `RS-02` | Інтеграція Intel PresentMon (`PresentMonAPI2`) у CMake та робота без UAC (`Performance Log Users`) | `LCC-026` (`UNVERIFIED`) |
+| `RS-02` | Інтеграція Intel PresentMon (`PresentMonAPI2`) у CMake та робота без UAC (`Performance Log Users`) | `LCC-026` — **`VERIFIED (DECIDED)`** *(затверджено опційне динамічне завантаження `PresentMonAPI2.dll` через clean-room C ABI без пакування SDK-бінарників і без UAC + явна перевірка прав `Performance Log Users` `S-1-5-32-559` та статусу сервісу PresentMon; при відсутності DLL/сервісу/прав — чиста деградація в `Unavailable` (`NaN` FPS/1% low/frametime) із повним збереженням тривалості, профілю та CPU/GPU/RAM метрик у `game_sessions` — див. `DEPENDENCIES.md` §8.2)* |
 | `RS-07` | Комерційне ліцензування HWiNFO Shared Memory / Everything SDK | Post-v1.0 (`UNVERIFIED`) |
 
 ---
@@ -109,7 +109,7 @@ flowchart TD
 
 ### Phase 9: Gaming Module, Загартування та Реліз (`LCC-025` – `LCC-028`)
 - **Мета:** Детектор ігор, відпрацювання всіх 6 сценаріїв відновлення ігрових профілів, borderless HUD (`2 Hz`), статистика сесій (+ опційний PresentMon після `RS-02`), Gaming UI та фінальне LGPLv3/MPL-2.0 пакування й регресія.
-- **Завдання:** `LCC-025` (`DONE` — Neon High — `SteamLibraryParser`, `EpicManifestParser`, `GameDetector`, 6-сценарійний `GameProfileLifecycle` із SQLite `pre_game_snapshot` та публічним WASAPI за `RS-09` без `IPolicyConfig`, anti-cheat-safe click-through `HudOverlayWindow`), `LCC-026` (Neon High, після `RS-02`), `LCC-027` (Carbon High), `LCC-028` (Carbon High).
+- **Завдання:** `LCC-025` (`DONE` — Neon High — `SteamLibraryParser`, `EpicManifestParser`, `GameDetector`, 6-сценарійний `GameProfileLifecycle` із SQLite `pre_game_snapshot` та публічним WASAPI за `RS-09` без `IPolicyConfig`, anti-cheat-safe click-through `HudOverlayWindow`), `LCC-026` (`DONE` — Neon High — `PresentMonWin32Adapter` clean-room C ABI / `PresentMonProvider` за `RS-02` без UAC, `GameSessionAnalytics` / `SqliteGameSessionRepository`, інтеграція з `GameProfileLifecycle`), `LCC-027` (Carbon High), `LCC-028` (Carbon High).
 - **Критерії готовності:** Пройдені всі кількісні пороги `TESTING.md` та юридичний чеклист релізу.
 
 ---

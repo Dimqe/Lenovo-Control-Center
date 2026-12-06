@@ -52,6 +52,8 @@ add_library(lcc_platform_win32 STATIC
     PowerShellJobRunner.cpp
     HudOverlayWindow.hpp
     HudOverlayWindow.cpp
+    PresentMonWin32Adapter.hpp
+    PresentMonWin32Adapter.cpp
 )
 
 add_library(lcc::platform_win32 ALIAS lcc_platform_win32)

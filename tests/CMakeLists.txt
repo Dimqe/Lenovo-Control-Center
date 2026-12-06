@@ -1276,3 +1276,28 @@ target_link_libraries(test_game_lifecycle
 lcc_apply_compiler_options(test_game_lifecycle)
 
 gtest_discover_tests(test_game_lifecycle)
+
+add_executable(test_game_sessions
+    unit/test_game_sessions.cpp
+)
+
+target_include_directories(test_game_sessions
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_game_sessions
+    PRIVATE
+        lcc::platform_win32
+        lcc::gaming
+        lcc::automation
+        lcc::processes
+        lcc::core
+        unofficial::sqlite3::sqlite3
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_game_sessions)
+
+gtest_discover_tests(test_game_sessions)

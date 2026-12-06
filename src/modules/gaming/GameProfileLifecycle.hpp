@@ -2,9 +2,11 @@
 
 #include "AutomationInterfaces.hpp"
 #include "ProtectedProcessGuard.hpp"
+#include "SessionStatsService.hpp"
 #include "lcc/contracts/GamingTypes.hpp"
 #include "lcc/contracts/IAuditRepository.hpp"
 #include "lcc/contracts/IProcessAdapter.hpp"
+#include "lcc/contracts/ITelemetryHub.hpp"
 #include "lcc/contracts/Result.hpp"
 
 #include <cstdint>
@@ -169,6 +171,11 @@ struct GameProfileLifecycleDependencies {
     processes::ProtectedProcessGuard processGuard{0};
     std::shared_ptr<IAuditRepository> auditRepository;
 
+    /// Optional session analytics & telemetry hub (LCC-026). Missing/failing analytics or
+    /// PresentMon MUST NEVER break profile activation or restoration.
+    std::shared_ptr<GameSessionAnalytics> sessionAnalytics;
+    std::shared_ptr<ITelemetryHub> telemetryHub;
+
     /// Optional HUD state callback (caller marshals to GUI thread for `IGameOverlayHost`).
     /// When `enabled == true`, show HUD with `config`; when `false`, hide HUD.
     std::function<void(bool enabled, const HudConfig& config)> onHudStateChanged;
@@ -232,6 +239,10 @@ public:
     /// Clean app shutdown hook (`ARCHITECTURE.md` §5): synchronously restores all active
     /// settings (VerifyFirst), marks snapshot restored, and hides HUD. Idempotent.
     [[nodiscard]] Result<RecoveryReport> shutdown();
+
+    /// Polls live telemetry (ITelemetryHub) and optional PresentMon frame metrics into
+    /// `sessionAnalytics` for all active gaming sessions. No-op if analytics is not wired.
+    void sampleActiveSessions();
 
     [[nodiscard]] bool isProfileActive() const noexcept;
     [[nodiscard]] size_t activeGameCount() const noexcept;
