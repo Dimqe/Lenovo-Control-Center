@@ -50,6 +50,8 @@ add_library(lcc_platform_win32 STATIC
     MacroSenderWin32.cpp
     PowerShellJobRunner.hpp
     PowerShellJobRunner.cpp
+    HudOverlayWindow.hpp
+    HudOverlayWindow.cpp
 )
 
 add_library(lcc::platform_win32 ALIAS lcc_platform_win32)
@@ -71,6 +73,7 @@ target_link_libraries(lcc_platform_win32
         lcc::optimizer
         lcc::launcher
         lcc::automation
+        lcc::gaming
         Qt6::Core
         Qt6::Gui
         Qt6::Quick
@@ -80,6 +83,7 @@ target_link_libraries(lcc_platform_win32
         crypt32
         dwmapi
         dxgi
+        gdi32
         ole32
         oleaut32
         pdh

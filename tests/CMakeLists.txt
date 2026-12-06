@@ -1249,3 +1249,30 @@ add_test(
     NAME tst_automation_page
     COMMAND tst_automation_page -input "${CMAKE_CURRENT_SOURCE_DIR}/qml/tst_automation_page.qml"
 )
+
+find_package(unofficial-sqlite3 CONFIG REQUIRED)
+
+add_executable(test_game_lifecycle
+    unit/test_game_lifecycle.cpp
+)
+
+target_include_directories(test_game_lifecycle
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+
+target_link_libraries(test_game_lifecycle
+    PRIVATE
+        lcc::platform_win32
+        lcc::gaming
+        lcc::automation
+        lcc::processes
+        lcc::core
+        unofficial::sqlite3::sqlite3
+        GTest::gtest
+        GTest::gmock
+)
+
+lcc_apply_compiler_options(test_game_lifecycle)
+
+gtest_discover_tests(test_game_lifecycle)
